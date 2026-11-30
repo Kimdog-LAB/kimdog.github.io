@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CODEWILL v0.9.49 — Exhibition QR Catalog</title>
+
+  <!-- Fonts: Pretendard & JetBrains Mono -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            booth: {
+              bg: '#070B14',
+              card: '#0F172A',
+              cyan: '#06B6D4',
+              indigo: '#6366F1',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-main: #070B14;
+      --bg-card: #0F172A;
+      --accent-cyan: #06B6D4;
+      --accent-indigo: #6366F1;
+      --accent-emerald: #10B981;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #F8FAFC;
+      font-family: 'Pretendard', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Cyber Grid Background */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    /* Stage Visibility */
+    .stage-section {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stage-section.active {
+      display: flex;
+      opacity: 1;
+    }
+    .stage-section.catalog-active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Booth QR Scan-Line Animation (outside Quiet Zone) */
+    @keyframes scanSweep {
+      0%, 100% { transform: translateY(0); opacity: 0.25; }
+      50% { transform: translateY(236px); opacity: 0.9; }
+    }
+    .scan-line {
+      animation: scanSweep 2.8s ease-in-out infinite;
+    }
+
+    /* Kinetic Typography & Glitch */
+    @keyframes glitchPop {
+      0% { transform: skew(0deg) scale(0.95); opacity: 0; }
+      25% { transform: skew(-3deg) scale(1.02); opacity: 1; text-shadow: -3px 0 #06B6D4, 3px 0 #6366F1; }
+      50% { transform: skew(2deg) scale(1); text-shadow: 2px 0 #10B981, -2px 0 #06B6D4; }
+      100% { transform: skew(0deg) scale(1); opacity: 1; text-shadow: 0 0 24px rgba(6, 182, 212, 0.4); }
+    }
+    .glitch-pop {
+      animation: glitchPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .bubble-pop {
+      animation: bubblePop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* GATE 5-Layer Concentric Rings */
+    .gate-ring {
+      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+    .gate-ring.verified {
+      border-color: rgba(6, 182, 212, 0.75);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+    }
+    .gate-ring.locked {
+      border-color: rgba(16, 185, 129, 0.9);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35), inset 0 0 12px rgba(16, 185, 129, 0.15);
+    }
+
+    /* Crisp Pixelated QR Canvas */
+    #qr-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Hide scrollbar utility */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#070B14] text-slate-100 antialiased selection:bg-[#06B6D4]/30 selection:text-[#06B6D4]">
+
+  <!-- ==================== GLOBAL FLOATING MINI CONTROLS ==================== -->
+  <div id="global-controls" class="fixed top-3 right-3 z-50 flex items-center gap-1 bg-[#0F172A]/90 backdrop-blur-md border border-slate-700/80 px-2 py-1.5 rounded-full shadow-xl shadow-black/60">
+    <button id="btn-sound-toggle" onclick="toggleSound()" title="사운드 효과 On/Off"
+      class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-slate-300 hover:text-[#06B6D4] hover:bg-slate-800/80 transition">
+      <i id="icon-sound" data-lucide="volume-2" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+      <span id="label-sound" class="hidden sm:inline">SFX</span>
+    </button>
+    <div class="w-px h-3.5 bg-slate-700"></div>
+    <button onclick="startExperience()" title="처음부터 다시 재생"
+      class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+      <span class="hidden md:inline">다시보기</span>
+    </button>
+    <button onclick="goToStage(0)" title="전시회 QR 스탠드로 이동"
+      class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
+      <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+      <span class="hidden sm:inline">QR 스탠드</span>
+    </button>
+    <button onclick="goToStage(4)" title="전체 카탈로그 바로가기"
+      class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#06B6D4]/15 text-[#06B6D4] border border-[#06B6D4]/40 hover:bg-[#06B6D4]/25 transition">
+      <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+      <span class="hidden sm:inline">카탈로그</span>
+    </button>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-[#0F172A] border border-[#06B6D4]/50 text-xs sm:text-sm font-medium text-white shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10B981]"></i>
+    <span id="toast-msg">완료되었습니다.</span>
+  </div>
+
+  <!-- ==================== STAGE 0: EXHIBITION BOOTH QR STAND ==================== -->
+  <section id="stage-0" class="stage-section min-h-screen w-full cyber-grid relative flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+    <!-- Ambient Glows -->
+    <div class="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full bg-[#06B6D4]/12 blur-[120px]"></div>
+    <div class="pointer-events-none absolute -bottom-28 -right-28 w-96 h-96 rounded-full bg-[#6366F1]/15 blur-[130px]"></div>
+
+    <!-- Main Kiosk / Standee Card -->
+    <div class="relative z-10 w-full max-w-lg bg-[#0F172A]/92 backdrop-blur-xl border border-slate-700/80 rounded-[32px] p-6 sm:p-8 shadow-2xl shadow-black/80">
+
+      <!-- Top Booth Status Header -->
+      <div class="flex items-center justify-between gap-2 mb-5">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
+          <span class="font-mono text-[11px] text-slate-400 tracking-widest uppercase">EXHIBITION BOOTH KIOSK</span>
+        </div>
+        <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/40 font-semibold">
+          v0.9.49 · arm64-v8a
+        </span>
+      </div>
+
+      <!-- Brand Title -->
+      <div class="text-center mb-5">
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+          CODE<span class="text-[#06B6D4]">WILL</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 font-medium">
+          스마트폰 카메라로 스캔하면 <span class="text-[#06B6D4] font-bold">3초 훅 · 홍보 릴스 · 전체 카탈로그</span>가 즉시 실행됩니다
+        </p>
+      </div>
+
+      <!-- Preview/Deployment Status Badge -->
+      <div id="booth-url-status" class="mb-4 px-3 py-2 rounded-xl text-[11px] font-mono flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800">
+        <span id="booth-status-text" class="truncate text-slate-300">URL 확인 중...</span>
+        <button onclick="toggleBoothConfig()" class="shrink-0 text-[#06B6D4] hover:underline font-semibold">설정</button>
+      </div>
+
+      <!-- Collapsible Booth Config Drawer -->
+      <div id="booth-config-drawer" class="hidden mb-5 p-4 rounded-2xl bg-[#070B14] border border-[#06B6D4]/40 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#06B6D4] flex items-center gap-1.5">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+            부스 배포 URL &amp; APK 링크 설정
+          </span>
+          <button onclick="toggleBoothConfig()" class="text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">배포된 카탈로그 HTTPS URL (자동으로 ?play=1 부착)</label>
+          <input id="input-booth-url" type="url" placeholder="예: https://my-booth.netlify.app/index.html"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">APK 다운로드 URL (기본: 같은 폴더의 APK 파일)</label>
+          <input id="input-apk-url" type="text" placeholder="./CODEWILL-0.9.49-arm64-v8a.apk"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-[#06B6D4]" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button onclick="resetBoothConfig()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">초기화</button>
+          <button onclick="saveBoothConfig()" class="px-4 py-1.5 rounded-lg bg-[#06B6D4] hover:bg-cyan-400 text-[#070B14] font-bold transition">적용 및 QR 갱신</button>
+        </div>
+      </div>
+
+      <!-- HIGH-CONTRAST SCANNABLE QR CODE FRAME -->
+      <div class="relative mx-auto w-[264px] h-[264px] flex items-center justify-center mb-5">
+        <!-- Pulsing Outer Scan Frame -->
+        <div class="absolute -inset-2 rounded-[26px] border border-[#06B6D4]/40 pointer-events-none"></div>
+        <!-- Corner Brackets -->
+        <span class="absolute -top-2 -left-2 w-6 h-6 border-t-4 border-l-4 border-[#06B6D4] rounded-tl-xl pointer-events-none"></span>
+        <span class="absolute -top-2 -right-2 w-6 h-6 border-t-4 border-r-4 border-[#06B6D4] rounded-tr-xl pointer-events-none"></span>
+        <span class="absolute -bottom-2 -left-2 w-6 h-6 border-b-4 border-l-4 border-[#06B6D4] rounded-bl-xl pointer-events-none"></span>
+        <span class="absolute -bottom-2 -right-2 w-6 h-6 border-b-4 border-r-4 border-[#06B6D4] rounded-br-xl pointer-events-none"></span>
+
+        <!-- Pure White Container for Maximum Camera Contrast -->
+        <div class="relative w-full h-full bg-white rounded-2xl p-2 flex items-center justify-center shadow-2xl shadow-[#06B6D4]/20 overflow-hidden">
+          <canvas id="qr-canvas" width="248" height="248" class="w-[248px] h-[248px] block"></canvas>
+          <!-- Subtle Scan-Line Indicator (very thin, semi-transparent so it never blocks camera) -->
+          <div class="scan-line pointer-events-none absolute top-2 left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-[#06B6D4]/70 to-transparent"></div>
+        </div>
+      </div>
+
+      <!-- Scan Prompt Label -->
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-[#06B6D4] font-mono text-[11px] font-bold tracking-wider">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          SCAN TO LAUNCH · ISO/IEC 18004 VERIFIED
+        </div>
+      </div>
+
+      <!-- Primary Kiosk CTA -->
+      <button onclick="startExperience()"
+        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#6366F1] text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#06B6D4]/25 hover:brightness-110 active:scale-[0.98] transition mb-4">
+        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+        <span>지금 바로 체험하기</span>
+      </button>
+
+      <!-- Exhibition Booth Utility Toolbar -->
+      <div class="grid grid-cols-3 gap-2 mb-5">
+        <button onclick="downloadHighResQR()"
+          class="py-2.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+          <i data-lucide="image-down" class="w-4 h-4 text-[#10B981]"></i>
+          <span>QR PNG 저장</span>
+        </button>
+        <button onclick="toggleFullscreen()"
+          class="py-2.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+          <i data-lucide="maximize" class="w-4 h-4 text-[#06B6D4]"></i>
+          <span>전시회 전체화면</span>
+        </button>
+        <button onclick="toggleBoothConfig()"
+          class="py-2.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex flex-col items-center justify-center gap-1 transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#818CF8]"></i>
+          <span>부스 URL 설정</span>
+        </button>
+      </div>
+
+      <!-- Footer Metadata -->
+      <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+        <span class="flex items-center gap-1.5 text-[#10B981]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          GATE 5중 보안 아키텍처
+        </span>
+        <span class="text-slate-300">CODEWILL v0.9.49 · arm64-v8a · 32.54 MB</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 1: 3-SECOND KINETIC HOOK ==================== -->
+  <section id="stage-1" class="stage-section min-h-screen w-full relative flex-col items-center justify-center p-6 overflow-hidden bg-[#070B14]">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.16)_0%,rgba(7,11,20,0)_65%)]"></div>
+
+    <!-- Top Linear Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-900 z-40">
+      <div id="hook-progress-bar" class="h-full bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#10B981] transition-all duration-75 ease-linear" style="width: 100%"></div>
+    </div>
+
+    <!-- Big Kinetic Countdown Badge -->
+    <div class="relative z-10 mb-8 flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#0F172A] border border-[#06B6D4]/40 font-mono text-sm text-[#06B6D4] shadow-lg">
+      <span class="w-2 h-2 rounded-full bg-[#06B6D4] animate-ping"></span>
+      <span>LAUNCHING IN</span>
+      <span id="hook-countdown" class="font-bold text-white w-9 text-right">3.0s</span>
+    </div>
+
+    <!-- Kinetic Text Area -->
+    <div id="hook-text-container" class="relative z-10 max-w-3xl text-center px-4 min-h-[160px] flex flex-col items-center justify-center"></div>
+
+    <!-- Skip Button -->
+    <button onclick="goToStage(2)"
+      class="relative z-10 mt-12 px-5 py-2 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
+      <span>건너뛰기</span>
+      <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+    </button>
+  </section>
+
+  <!-- ==================== STAGE 2: A·B INTERACTIVE REELS PROMO ==================== -->
+  <section id="stage-2" class="stage-section min-h-screen w-full relative flex-col items-center justify-center sm:p-4 overflow-hidden bg-[#04070E]">
+    <div class="pointer-events-none hidden sm:block absolute w-[520px] h-[520px] rounded-full bg-[#6366F1]/15 blur-[140px]"></div>
+
+    <!-- 9:16 Mobile Reels Player -->
+    <div class="relative z-10 w-full h-screen sm:h-[86vh] sm:max-h-[820px] sm:w-[410px] bg-[#0B1221] sm:rounded-[34px] sm:border-[6px] sm:border-slate-800 shadow-2xl shadow-black/90 flex flex-col overflow-hidden">
+
+      <!-- 5-Segment Top Progress Bar -->
+      <div class="px-3 pt-3 pb-2 z-20 bg-gradient-to-b from-[#070B14]/95 to-transparent">
+        <div class="grid grid-cols-5 gap-1.5 mb-3">
+          <div class="h-1 bg-slate-700/70 rounded-full overflow-hidden"><div id="reel-bar-0" class="h-full bg-[#06B6D4] w-0 transition-all duration-100"></div></div>
+          <div class="h-1 bg-slate-700/70 rounded-full overflow-hidden"><div id="reel-bar-1" class="h-full bg-[#06B6D4] w-0 transition-all duration-100"></div></div>
+          <div class="h-1 bg-slate-700/70 rounded-full overflow-hidden"><div id="reel-bar-2" class="h-full bg-[#06B6D4] w-0 transition-all duration-100"></div></div>
+          <div class="h-1 bg-slate-700/70 rounded-full overflow-hidden"><div id="reel-bar-3" class="h-full bg-[#06B6D4] w-0 transition-all duration-100"></div></div>
+          <div class="h-1 bg-slate-700/70 rounded-full overflow-hidden"><div id="reel-bar-4" class="h-full bg-[#06B6D4] w-0 transition-all duration-100"></div></div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#06B6D4] to-[#6366F1] p-[2px]">
+              <div class="w-full h-full rounded-full bg-[#0F172A] flex items-center justify-center">
+                <i data-lucide="code-2" class="w-4 h-4 text-[#06B6D4]"></i>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-1">
+                CODEWILL Official
+                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+              </div>
+              <div id="reel-scene-tag" class="text-[10px] font-mono text-slate-400">SCENE 1/5</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleReelPause()" class="p-1.5 rounded-full bg-slate-800/80 text-slate-200 hover:text-[#06B6D4] transition" title="일시정지/재생">
+              <i id="icon-reel-pause" data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button onclick="goToStage(3)" class="px-2.5 py-1 rounded-full bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:text-white transition">
+              건너뛰기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reels Body -->
+      <div class="flex-1 flex flex-col justify-between px-4 py-2 overflow-y-auto no-scrollbar">
+        <div class="text-center mb-2">
+          <span id="reel-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/40"></span>
+        </div>
+
+        <div id="reel-chat-area" class="space-y-3 my-auto py-2"></div>
+
+        <div id="reel-visual-area" class="mt-2 mb-3 bg-[#070B14]/95 border border-slate-700/80 rounded-2xl p-3.5 min-h-[180px] flex flex-col justify-center"></div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="px-4 py-3 bg-[#070B14]/95 border-t border-slate-800 flex items-center justify-between">
+        <button onclick="prevReelScene()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-xs font-medium text-slate-300 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span>이전</span>
+        </button>
+        <span id="reel-counter" class="text-[11px] font-mono text-slate-400">1 / 5</span>
+        <button onclick="nextReelScene()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#06B6D4]/15 hover:bg-[#06B6D4]/25 border border-[#06B6D4]/30 text-xs font-semibold text-[#06B6D4] transition">
+          <span>다음</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 3: MOTTO & GATE 5-LAYER SECURITY ==================== -->
+  <section id="stage-3" class="stage-section min-h-screen w-full cyber-grid relative flex-col items-center justify-center p-5 overflow-hidden">
+    <!-- Part A: Motto -->
+    <div id="stage3-motto" class="relative z-10 text-center max-w-3xl mx-auto px-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-[#06B6D4] font-mono text-xs mb-5">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        CODEWILL PHILOSOPHY
+      </div>
+      <h2 class="text-4xl sm:text-6xl font-black tracking-tight text-white mb-4 glitch-pop">
+        CODE YOUR <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#06B6D4] to-[#6366F1]">WILL</span>
+      </h2>
+      <p class="text-lg sm:text-2xl text-slate-300 font-semibold">
+        누구나 코드를 쓰는 세상
+      </p>
+    </div>
+
+    <!-- Part B: GATE 5-Layer Concentric Shield -->
+    <div id="stage3-gate" class="hidden relative z-10 w-full max-w-4xl mx-auto flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
+      <!-- Left: 5-Ring Shield -->
+      <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center shrink-0">
+        <div id="gate-ring-5" class="gate-ring absolute inset-0 rounded-full border-2 border-dashed"></div>
+        <div id="gate-ring-4" class="gate-ring absolute inset-4 rounded-full border-2"></div>
+        <div id="gate-ring-3" class="gate-ring absolute inset-8 rounded-full border-2 border-dashed"></div>
+        <div id="gate-ring-2" class="gate-ring absolute inset-12 rounded-full border-2"></div>
+        <div id="gate-ring-1" class="gate-ring absolute inset-16 rounded-full border-2"></div>
+
+        <div id="gate-core" class="relative z-10 w-24 h-24 rounded-2xl bg-[#0F172A] border border-slate-700 flex flex-col items-center justify-center shadow-2xl transition-all duration-500">
+          <i id="gate-core-icon" data-lucide="shield" class="w-9 h-9 text-slate-400 transition-colors duration-500"></i>
+          <span id="gate-core-label" class="font-mono text-[10px] font-bold text-slate-400 mt-1">SCANNING</span>
+        </div>
+      </div>
+
+      <!-- Right: GATE Status List -->
+      <div class="w-full max-w-md space-y-2.5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="font-mono text-xs text-[#10B981] font-semibold tracking-wider">SECURITY ARCHITECTURE</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">GATE 5중 보안 아키텍처</h3>
+          </div>
+          <span id="gate-status-badge" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            SCANNING
+          </span>
+        </div>
+
+        <div id="gate-list" class="space-y-2"></div>
+
+        <div class="pt-3 flex justify-end">
+          <button onclick="goToStage(4)" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition">
+            <span>카탈로그로 바로 이동</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 4: FULL INTERACTIVE CATALOG ==================== -->
+  <section id="stage-4" class="stage-section w-full min-h-screen bg-[#070B14]">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-[#070B14]/92 backdrop-blur-lg border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#06B6D4]/20 to-[#6366F1]/30 border border-[#06B6D4]/40 flex items-center justify-center">
+            <i data-lucide="terminal" class="w-4 h-4 text-[#06B6D4]"></i>
+          </div>
+          <span class="font-extrabold text-lg tracking-tight text-white">CODE<span class="text-[#06B6D4]">WILL</span></span>
+          <span class="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-[#6366F1]/20 text-[#A5B4FC] border border-[#6366F1]/30">v0.9.49</span>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-300 mr-52">
+          <a href="#sec-languages" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-[#06B6D4] transition">11개 언어 VM</a>
+          <a href="#sec-ai-qa" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-[#06B6D4] transition">349 AI Q&amp;A</a>
+          <a href="#sec-projects" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-[#06B6D4] transition">33 프로젝트</a>
+          <a href="#sec-tech" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-[#06B6D4] transition">기술 스택</a>
+          <a href="#sec-roadmap" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-[#06B6D4] transition">로드맵</a>
+          <a href="#sec-download" class="px-3 py-1.5 rounded-lg bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 hover:bg-[#10B981]/25 transition">APK 다운로드</a>
+        </nav>
+      </div>
+
+      <!-- Mobile Nav Pills -->
+      <div class="lg:hidden flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto no-scrollbar text-xs font-medium text-slate-300">
+        <a href="#sec-languages" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800">11개 언어</a>
+        <a href="#sec-ai-qa" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800">349 AI Q&amp;A</a>
+        <a href="#sec-projects" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800">33 프로젝트</a>
+        <a href="#sec-tech" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800">기술 스택</a>
+        <a href="#sec-roadmap" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800">로드맵</a>
+        <a href="#sec-download" class="shrink-0 px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">APK 다운로드</a>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-20">
+
+      <!-- 1. HERO SUMMARY BANNER -->
+      <section class="relative rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#0B1222] to-[#0F172A] border border-slate-800 p-6 sm:p-10 overflow-hidden shadow-2xl">
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#06B6D4]/12 blur-[100px]"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#6366F1]/15 blur-[100px]"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-[#06B6D4] font-mono text-xs font-semibold mb-4">
+              <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+              CODEWILL v0.9.49 · OFFLINE CODING STUDIO
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-3">
+              설치 없이, 지금 바로.<br />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#06B6D4] via-[#818CF8] to-[#10B981]">내 손안의 올인원 코딩 부트캠프</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              11개 언어 Learning VM 즉시 컴파일, 429문제은행·모의고사, 349 오프라인 AI Q&amp;A, 33개 실전 프로젝트, 그리고 GATE 5중 보안 아키텍처를 스마트폰 한 대로 경험하세요.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <a href="#sec-download" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm shadow-lg shadow-[#10B981]/20 hover:brightness-110 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>v0.9.49 APK 받기</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="bg-[#070B14]/85 border border-slate-800 rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black font-mono text-[#06B6D4]">11</div>
+            <div class="text-xs text-slate-400 mt-1 font-medium">지원 언어 (Learning VM)</div>
+          </div>
+          <div class="bg-[#070B14]/85 border border-slate-800 rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black font-mono text-amber-400">429</div>
+            <div class="text-xs text-slate-400 mt-1 font-medium">문제은행 &amp; 모의고사</div>
+          </div>
+          <div class="bg-[#070B14]/85 border border-slate-800 rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black font-mono text-[#818CF8]">349</div>
+            <div class="text-xs text-slate-400 mt-1 font-medium">오프라인 AI Q&amp;A</div>
+          </div>
+          <div class="bg-[#070B14]/85 border border-slate-800 rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black font-mono text-pink-400">33</div>
+            <div class="text-xs text-slate-400 mt-1 font-medium">실전 프로젝트</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-[#070B14]/85 border border-[#10B981]/40 rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black font-mono text-[#10B981]">GATE 5</div>
+            <div class="text-xs text-slate-400 mt-1 font-medium">5중 격리 보안</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 11 LANGUAGES LEARNING VM LIVE DEMO -->
+      <section id="sec-languages" class="scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <span class="font-mono text-xs text-[#06B6D4] font-semibold tracking-wider">LEARNING VM ENGINE</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">11개 언어 Learning VM 라이브 체험</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">언어를 고르고 <strong class="text-[#10B981]">▶ Learning VM 즉시 실행</strong>을 눌러보세요.</p>
+        </div>
+
+        <div id="lang-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-[#0F172A] border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="lg:col-span-7 flex flex-col bg-[#070B14] border border-slate-800 rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                <span id="vm-filename" class="ml-2 font-mono text-xs text-slate-300">main.py</span>
+              </div>
+              <button onclick="runMiniVM()"
+                class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-400 text-[#070B14] font-bold text-xs transition active:scale-95">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span>Learning VM 즉시 실행</span>
+              </button>
+            </div>
+            <pre id="vm-code" class="p-4 font-mono text-xs sm:text-sm text-slate-200 overflow-x-auto leading-relaxed min-h-[210px]"></pre>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col bg-[#04070E] border border-slate-800 rounded-xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800">
+              <span class="font-mono text-xs text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="terminal-square" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+                VM Console Output
+              </span>
+              <span id="vm-status" class="font-mono text-[11px] text-slate-500">READY</span>
+            </div>
+            <div id="vm-output" class="p-4 font-mono text-xs sm:text-sm text-slate-300 flex-1 whitespace-pre-wrap leading-relaxed min-h-[160px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 349 OFFLINE AI Q&A -->
+      <section id="sec-ai-qa" class="scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <span class="font-mono text-xs text-[#818CF8] font-semibold tracking-wider">OFFLINE AI CORE</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">349 오프라인 AI Q&amp;A 체험</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6366F1]/15 border border-[#6366F1]/30 text-xs font-mono text-[#A5B4FC]">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            349개 온디바이스 지식 베이스 내장
+          </span>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-5">
+          <div id="qa-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="qa-search" type="text" placeholder="키워드 검색 (예: 포인터, BFS, 에러)" oninput="renderQA()"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0F172A] border border-slate-700/80 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#06B6D4] transition" />
+          </div>
+        </div>
+
+        <div id="qa-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 4. 33 REAL-WORLD PROJECTS -->
+      <section id="sec-projects" class="scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <span class="font-mono text-xs text-pink-400 font-semibold tracking-wider">HANDS-ON PORTFOLIO</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">33개 실전 프로젝트 카탈로그</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">입문·중급·심화 난이도별 실전 프로젝트와 예상 소요 시간</p>
+        </div>
+
+        <div id="proj-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5"></div>
+        <div id="proj-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="mt-6 text-center">
+          <button id="btn-proj-toggle" onclick="toggleAllProjects()"
+            class="px-6 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-semibold text-[#06B6D4] inline-flex items-center gap-2 transition">
+            <span>33개 전체 펼치기</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. TECH STACK -->
+      <section id="sec-tech" class="scroll-mt-24">
+        <div class="mb-6">
+          <span class="font-mono text-xs text-[#10B981] font-semibold tracking-wider">ARCHITECTURE</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">기술 스택 (Tech Stack)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-[#0F172A] border border-slate-800 rounded-2xl p-5 hover:border-[#06B6D4]/40 transition">
+            <div class="w-10 h-10 rounded-xl bg-[#06B6D4]/15 text-[#06B6D4] flex items-center justify-center mb-4"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-base text-white mb-1.5">Learning VM Engine</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">11개 언어의 구문 분석·바이트코드 실행을 모바일 경량 VM으로 통합하여 오프라인 즉시 실행을 지원합니다.</p>
+          </div>
+          <div class="bg-[#0F172A] border border-slate-800 rounded-2xl p-5 hover:border-[#6366F1]/40 transition">
+            <div class="w-10 h-10 rounded-xl bg-[#6366F1]/15 text-[#818CF8] flex items-center justify-center mb-4"><i data-lucide="brain-circuit" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-base text-white mb-1.5">Offline AI Core</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">349개 핵심 Q&amp;A와 에러 진단 룰셋을 온디바이스 인덱싱해 인터넷 없이 즉각적인 튜터링을 제공합니다.</p>
+          </div>
+          <div class="bg-[#0F172A] border border-slate-800 rounded-2xl p-5 hover:border-[#10B981]/40 transition">
+            <div class="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center mb-4"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-base text-white mb-1.5">GATE 5-Layer Security</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">입력 검증, VM 샌드박스 격리, 리소스·타임아웃 제어, 로컬 암호화 저장소, 런타임 무결성 검증을 통합했습니다.</p>
+          </div>
+          <div class="bg-[#0F172A] border border-slate-800 rounded-2xl p-5 hover:border-amber-400/40 transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center mb-4"><i data-lucide="smartphone" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-base text-white mb-1.5">Cross-Platform Mobile Engine</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Android arm64-v8a 네이티브 최적화로 32.54 MB의 가벼운 패키지와 부드러운 60fps 인터랙션을 구현했습니다.</p>
+          </div>
+          <div class="bg-[#0F172A] border border-slate-800 rounded-2xl p-5 hover:border-pink-400/40 transition">
+            <div class="w-10 h-10 rounded-xl bg-pink-400/15 text-pink-400 flex items-center justify-center mb-4"><i data-lucide="hard-drive" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-base text-white mb-1.5">Encrypted Local DB</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">429문제은행·오답노트·프로젝트 코드를 외부 유출 없이 단말기 내부 암호화 DB에 안전하게 보관합니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ROADMAP -->
+      <section id="sec-roadmap" class="scroll-mt-24">
+        <div class="mb-6">
+          <span class="font-mono text-xs text-[#06B6D4] font-semibold tracking-wider">PRODUCT ROADMAP</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">개발 로드맵</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-[#0F172A]/75 border border-slate-800 rounded-2xl p-5">
+            <span class="font-mono text-xs text-slate-400">COMPLETED</span>
+            <h3 class="font-mono font-bold text-lg text-slate-200 mt-1">v0.6.x</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">코어 Learning VM 프로토타입, 오프라인 샌드박스 및 초기 5개 언어 실행 엔진 구축.</p>
+          </div>
+          <div class="bg-gradient-to-b from-[#06B6D4]/15 to-[#0F172A] border-2 border-[#06B6D4] rounded-2xl p-5 shadow-lg shadow-[#06B6D4]/10">
+            <span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#06B6D4] bg-[#06B6D4]/15 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#06B6D4] animate-ping"></span>
+              CURRENT
+            </span>
+            <h3 class="font-mono font-extrabold text-lg text-white mt-2">v0.9.49</h3>
+            <p class="text-xs text-slate-200 mt-2 leading-relaxed">11개 언어 확장, 429 문제은행, 349 오프라인 AI Q&amp;A, 33 프로젝트, GATE 5중 보안 완성.</p>
+          </div>
+          <div class="bg-[#0F172A]/75 border border-slate-800 rounded-2xl p-5">
+            <span class="font-mono text-xs text-[#818CF8]">NEXT</span>
+            <h3 class="font-mono font-bold text-lg text-white mt-1">v1.0 Official</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">정식 출시, 알고리즘 미니게임 랭킹 모드, 학습 성취도 대시보드 및 인증서 발급.</p>
+          </div>
+          <div class="bg-[#0F172A]/75 border border-slate-800 rounded-2xl p-5">
+            <span class="font-mono text-xs text-slate-500">FUTURE</span>
+            <h3 class="font-mono font-bold text-lg text-slate-300 mt-1">Global &amp; Web</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">다국어 글로벌 확장, 태블릿 분할 화면 IDE, iOS 및 웹 클라우드 동기화 지원.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. v0.9.49 APK DOWNLOAD -->
+      <section id="sec-download" class="scroll-mt-24">
+        <div class="rounded-3xl bg-gradient-to-br from-[#0F172A] to-[#081523] border border-[#10B981]/40 p-6 sm:p-10 shadow-2xl">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div class="space-y-4 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] font-mono text-xs font-bold">
+                <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+                OFFICIAL EXHIBITION RELEASE
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black text-white">CODEWILL v0.9.49 APK 다운로드</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Android arm64-v8a 기기용 공식 설치 패키지입니다. 다운로드 후 인터넷 연결 없이도 모든 기능을 즉시 체험할 수 있습니다.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 font-mono text-xs">
+                <div class="bg-[#070B14]/90 border border-slate-800 rounded-xl p-3">
+                  <div class="text-slate-500 text-[10px] mb-0.5">APK 파일명</div>
+                  <div class="text-slate-200 font-semibold break-all">CODEWILL-0.9.49-arm64-v8a.apk</div>
+                  <div class="text-[#10B981] text-[11px] mt-0.5">32.54 MB (34,123,096 bytes)</div>
+                </div>
+                <div class="bg-[#070B14]/90 border border-slate-800 rounded-xl p-3">
+                  <div class="text-slate-500 text-[10px] mb-0.5">ZIP 배포 패키지</div>
+                  <div class="text-slate-200 font-semibold break-all">CODEWILL-0.9.49-arm64-v8a.zip</div>
+                  <div class="text-[#06B6D4] text-[11px] mt-0.5">17.06 MB (17,888,746 bytes)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full lg:w-80 bg-[#070B14]/90 border border-slate-800 rounded-2xl p-6 text-center space-y-4 shrink-0">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-[#10B981]/15 border border-[#10B981]/40 flex items-center justify-center text-[#10B981]">
+                <i data-lucide="download" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white text-base">Android arm64-v8a 설치</div>
+                <div class="text-xs text-slate-400 mt-1">v0.9.49 · GATE 5중 보안 검증</div>
+              </div>
+              <button onclick="openDownloadModal()"
+                class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#10B981]/25 hover:brightness-110 active:scale-[0.98] transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>APK 다운로드 &amp; 설치 안내</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500 font-mono">
+      CODEWILL v0.9.49 · CODE YOUR WILL — Exhibition Interactive Catalog
+    </footer>
+  </section>
+
+  <!-- ==================== APK DOWNLOAD & INSTALL GUIDE MODAL ==================== -->
+  <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-[#0F172A] border border-slate-700 rounded-3xl p-6 shadow-2xl relative">
+      <button onclick="closeDownloadModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 flex items-center justify-center text-[#10B981]">
+          <i data-lucide="download" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-lg text-white">CODEWILL v0.9.49 APK 설치</h3>
+          <p class="text-xs font-mono text-slate-400">CODEWILL-0.9.49-arm64-v8a.apk (32.54 MB)</p>
+        </div>
+      </div>
+
+      <a id="direct-apk-link" href="./CODEWILL-0.9.49-arm64-v8a.apk" download="CODEWILL-0.9.49-arm64-v8a.apk"
+        class="w-full mb-4 py-3 px-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
+        <i data-lucide="file-down" class="w-4 h-4"></i>
+        <span>지금 APK 파일 직접 다운로드</span>
+      </a>
+
+      <div class="space-y-2.5 text-xs text-slate-300 bg-[#070B14] border border-slate-800 rounded-2xl p-4">
+        <div class="font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="book-open-check" class="w-4 h-4 text-[#06B6D4]"></i>
+          안드로이드 설치 방법
+        </div>
+        <ol class="space-y-1.5 list-decimal list-inside text-slate-400 leading-relaxed">
+          <li>위 버튼을 눌러 <span class="font-mono text-slate-200">CODEWILL-0.9.49-arm64-v8a.apk</span>를 다운로드합니다.</li>
+          <li>다운로드 완료 알림 또는 [내 파일 → 다운로드]에서 APK 파일을 탭합니다.</li>
+          <li>보안 안내가 뜨면 <strong class="text-slate-200">[설정 → 출처를 알 수 없는 앱 허용]</strong>을 켜고 설치를 완료하세요.</li>
+        </ol>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeDownloadModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CORE APPLICATION & PURE JS QR ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. PURE JAVASCRIPT ISO/IEC 18004 QR CODE ENGINE (ZERO DEPENDENCIES)
+          Supports Byte Mode, Error Correction Level M, Versions 1..12,
+          Full GF(256) Reed-Solomon, Optimal Mask Scoring.
+       ========================================================================= */
+    const PureQR = (() => {
+      // GF(256) tables with primitive polynomial 0x11D
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsGeneratorPoly(ecCount) {
+        let poly = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsComputeEC(data, ecCount) {
+        const gen = rsGeneratorPoly(ecCount);
+        const rem = new Uint8Array(ecCount);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          for (let j = 0; j < ecCount - 1; j++) rem[j] = rem[j + 1];
+          rem[ecCount - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecCount; j++) {
+              rem[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+        }
+        return rem;
+      }
+
+      // Level M block specifications for Versions 1..12: [ecPerBlock, [[count, dataCodewords], ...]]
+      const LEVEL_M_SPECS = [
+        null,
+        [10, [[1, 16]]],                 // V1
+        [16, [[1, 28]]],                 // V2
+        [26, [[1, 44]]],                 // V3
+        [18, [[2, 32]]],                 // V4
+        [24, [[2, 43]]],                 // V5
+        [16, [[4, 27]]],                 // V6
+        [18, [[4, 31]]],                 // V7
+        [22, [[2, 38], [2, 39]]],        // V8
+        [22, [[3, 36], [2, 37]]],        // V9
+        [26, [[4, 43], [1, 44]]],        // V10
+        [30, [[1, 50], [4, 51]]],        // V11
+        [22, [[6, 36], [2, 37]]]         // V12
+      ];
+
+      const ALIGN_COORDS = [
+        [],
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],
+        [6, 32, 58]
+      ];
+
+      function getDataCapacityBytes(ver) {
+        const groups = LEVEL_M_SPECS[ver][1];
+        let total = 0;
+        for (const [cnt, dc] of groups) total += cnt * dc;
+        return total;
+      }
+
+      function encodeUTF8(str) {
+        return new TextEncoder().encode(str);
+      }
+
+      function computeFormatBits(mask) {
+        // Error Correction Level M = 00
+        const data = (0 << 3) | mask;
+        let rem = data << 10;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+        }
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+
+      function computeVersionBits(ver) {
+        let rem = ver << 12;
+        for (let i = 17; i >= 12; i--) {
+          if ((rem >> i) & 1) rem ^= (0x1F25 << (i - 12));
+        }
+        return (ver << 12) | rem;
+      }
+
+      function maskCondition(mask, r, c) {
+        switch (mask) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        }
+        return false;
+      }
+
+      function penaltyScore(grid, size) {
+        let score = 0;
+        // Rule 1: 5+ same-color modules in a row/col
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (grid[r][c] === grid[r][c - 1]) {
+              run++;
+              if (run === 5) score += 3;
+              else if (run > 5) score += 1;
+            } else run = 1;
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (grid[r][c] === grid[r - 1][c]) {
+              run++;
+              if (run === 5) score += 3;
+              else if (run > 5) score += 1;
+            } else run = 1;
+          }
+        }
+        // Rule 2: 2x2 blocks
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const v = grid[r][c];
+            if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) {
+              score += 3;
+            }
+          }
+        }
+        return score;
+      }
+
+      function generate(text) {
+        const bytes = encodeUTF8(text);
+        let ver = 1;
+        for (; ver <= 12; ver++) {
+          const cap = getDataCapacityBytes(ver);
+          const overheadBits = 4 + (ver <= 9 ? 8 : 16);
+          if (overheadBits + bytes.length * 8 <= cap * 8) break;
+        }
+        if (ver > 12) ver = 12;
+
+        const capBytes = getDataCapacityBytes(ver);
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+
+        // Byte mode indicator (0100) + character count
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+
+        // Terminator & padding to byte boundary
+        const maxBits = capBytes * 8;
+        const termLen = Math.min(4, maxBits - bits.length);
+        for (let i = 0; i < termLen; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataCW.push(b);
+        }
+        const padBytes = [0xEC, 0x11];
+        let pIdx = 0;
+        while (dataCW.length < capBytes) {
+          dataCW.push(padBytes[pIdx++ % 2]);
+        }
+
+        // Split into RS blocks & interleave
+        const [ecPerBlock, groups] = LEVEL_M_SPECS[ver];
+        const blocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (const [cnt, dc] of groups) {
+          for (let i = 0; i < cnt; i++) {
+            const slice = dataCW.slice(offset, offset + dc);
+            offset += dc;
+            blocks.push(slice);
+            ecBlocks.push(rsComputeEC(slice, ecPerBlock));
+          }
+        }
+
+        const finalCW = [];
+        const maxDataLen = Math.max(...blocks.map(b => b.length));
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const b of blocks) if (i < b.length) finalCW.push(b[i]);
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (const eb of ecBlocks) finalCW.push(eb[i]);
+        }
+
+        const size = ver * 4 + 17;
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            base[r][c] = dark ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        // Finder patterns + separators
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const isBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const isCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r, c, inOuter && (isBorder || isCenter));
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Alignment patterns
+        const coords = ALIGN_COORDS[ver];
+        for (const r0 of coords) {
+          for (const c0 of coords) {
+            if (isFunc[r0][c0]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setFunc(r0 + dr, c0 + dc, dark);
+              }
+            }
+          }
+        }
+
+        // Reserve Format Info areas & Dark Module
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) {
+            setFunc(8, i, 0);
+            setFunc(i, 8, 0);
+          }
+        }
+        for (let i = size - 8; i < size; i++) {
+          setFunc(8, i, 0);
+          setFunc(i, 8, 0);
+        }
+        setFunc(4 * ver + 9, 8, 1);
+
+        // Version Info (ver >= 7)
+        if (ver >= 7) {
+          const vBits = computeVersionBits(ver);
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        // Place data bits
+        let bitIdx = 0;
+        const totalBits = finalCW.length * 8;
+        let upward = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let step = 0; step < size; step++) {
+            const r = upward ? (size - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = right - dx;
+              if (!isFunc[r][c]) {
+                let dark = 0;
+                if (bitIdx < totalBits) {
+                  dark = (finalCW[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                base[r][c] = dark;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        // Evaluate all 8 masks and pick the best
+        let bestMask = 0;
+        let bestScore = Infinity;
+        let bestGrid = null;
+
+        for (let mask = 0; mask < 8; mask++) {
+          const g = base.map(row => new Uint8Array(row));
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!isFunc[r][c] && maskCondition(mask, r, c)) {
+                g[r][c] ^= 1;
+              }
+            }
+          }
+          // Write Format Info
+          const fBits = computeFormatBits(mask);
+          for (let i = 0; i <= 5; i++) g[8][i] = (fBits >> (14 - i)) & 1;
+          g[8][7] = (fBits >> 8) & 1;
+          g[8][8] = (fBits >> 7) & 1;
+          g[7][8] = (fBits >> 6) & 1;
+          for (let i = 9; i < 15; i++) g[14 - i][8] = (fBits >> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) g[size - 1 - i][8] = (fBits >> (14 - i)) & 1;
+          for (let i = 8; i < 15; i++) g[8][size - 15 + i] = (fBits >> (14 - i)) & 1;
+          g[4 * ver + 9][8] = 1;
+
+          const sc = penaltyScore(g, size);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestMask = mask;
+            bestGrid = g;
+          }
+        }
+
+        return { matrix: bestGrid, size, version: ver, mask: bestMask };
+      }
+
+      function renderToCanvas(canvas, text, quietModules = 4) {
+        const qr = generate(text);
+        const totalModules = qr.size + quietModules * 2;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(1, Math.floor(canvas.width / totalModules));
+        const renderSize = totalModules * scale;
+        const offset = Math.floor((canvas.width - renderSize) / 2);
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (qr.matrix[r][c]) {
+              ctx.fillRect(
+                offset + (c + quietModules) * scale,
+                offset + (r + quietModules) * scale,
+                scale,
+                scale
+              );
+            }
+          }
+        }
+        return qr;
+      }
+
+      return { generate, renderToCanvas };
+    })();
+
+    /* =========================================================================
+       2. BOOTH URL & APK CONFIGURATION (localStorage)
+       ========================================================================= */
+    const STORAGE_BOOTH_URL = 'codewill_booth_url_v1';
+    const STORAGE_APK_URL = 'codewill_apk_url_v1';
+    const DEFAULT_APK_URL = './CODEWILL-0.9.49-arm64-v8a.apk';
+
+    function isPublicHost() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname;
+      return (proto === 'http:' || proto === 'https:') && host && host !== 'localhost' && host !== '127.0.0.1';
+    }
+
+    function getActiveQRUrl() {
+      const saved = (localStorage.getItem(STORAGE_BOOTH_URL) || '').trim();
+      let base = saved;
+      if (!base) {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          base = window.location.origin + window.location.pathname;
+        } else {
+          base = 'https://codewill.app/catalog';
+        }
+      }
+      try {
+        const u = new URL(base);
+        u.searchParams.set('play', '1');
+        return u.toString();
+      } catch {
+        return 'https://codewill.app/catalog?play=1';
+      }
+    }
+
+    function getActiveApkUrl() {
+      return (localStorage.getItem(STORAGE_APK_URL) || '').trim() || DEFAULT_APK_URL;
+    }
+
+    function updateBoothQR() {
+      const targetUrl = getActiveQRUrl();
+      const canvas = document.getElementById('qr-canvas');
+      PureQR.renderToCanvas(canvas, targetUrl, 4);
+
+      const statusBox = document.getElementById('booth-url-status');
+      const statusText = document.getElementById('booth-status-text');
+      const saved = (localStorage.getItem(STORAGE_BOOTH_URL) || '').trim();
+
+      if (saved || isPublicHost()) {
+        statusBox.className = 'mb-4 px-3 py-2 rounded-xl text-[11px] font-mono flex items-center justify-between gap-2 bg-[#10B981]/10 border border-[#10B981]/30';
+        statusText.className = 'truncate text-[#10B981]';
+        statusText.textContent = `LIVE QR: ${targetUrl}`;
+      } else {
+        statusBox.className = 'mb-4 px-3 py-2 rounded-xl text-[11px] font-mono flex items-center justify-between gap-2 bg-amber-500/10 border border-amber-500/40';
+        statusText.className = 'truncate text-amber-300';
+        statusText.textContent = '부스 배포 URL 설정 필요 — 현재 미리보기 모드';
+      }
+
+      // Sync APK link
+      const apkLink = document.getElementById('direct-apk-link');
+      if (apkLink) apkLink.href = getActiveApkUrl();
+    }
+
+    function toggleBoothConfig() {
+      const drawer = document.getElementById('booth-config-drawer');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('input-booth-url').value = localStorage.getItem(STORAGE_BOOTH_URL) || '';
+        document.getElementById('input-apk-url').value = localStorage.getItem(STORAGE_APK_URL) || DEFAULT_APK_URL;
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function saveBoothConfig() {
+      const urlVal = document.getElementById('input-booth-url').value.trim();
+      const apkVal = document.getElementById('input-apk-url').value.trim();
+      if (urlVal) localStorage.setItem(STORAGE_BOOTH_URL, urlVal);
+      else localStorage.removeItem(STORAGE_BOOTH_URL);
+      if (apkVal) localStorage.setItem(STORAGE_APK_URL, apkVal);
+      else localStorage.removeItem(STORAGE_APK_URL);
+
+      updateBoothQR();
+      toggleBoothConfig();
+      showToast('부스 QR 코드와 링크가 업데이트되었습니다.');
+      playSFX('success');
+    }
+
+    function resetBoothConfig() {
+      localStorage.removeItem(STORAGE_BOOTH_URL);
+      localStorage.removeItem(STORAGE_APK_URL);
+      updateBoothQR();
+      toggleBoothConfig();
+      showToast('설정이 초기화되었습니다.');
+    }
+
+    function downloadHighResQR() {
+      const targetUrl = getActiveQRUrl();
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1200;
+      exportCanvas.height = 1420;
+      const ctx = exportCanvas.getContext('2d');
+
+      // Pure white print background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      // Render crisp 1040x1040 QR code centered at top
+      const qrCanvas = document.createElement('canvas');
+      qrCanvas.width = 1040;
+      qrCanvas.height = 1040;
+      PureQR.renderToCanvas(qrCanvas, targetUrl, 4);
+      ctx.drawImage(qrCanvas, 80, 60);
+
+      // Print label footer
+      ctx.fillStyle = '#070B14';
+      ctx.font = 'bold 54px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CODEWILL v0.9.49', 600, 1210);
+
+      ctx.fillStyle = '#06B6D4';
+      ctx.font = 'bold 34px Pretendard, sans-serif';
+      ctx.fillText('스캔하여 체험하기 (QR Interactive Catalog)', 600, 1275);
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '24px monospace';
+      ctx.fillText(targetUrl.length > 52 ? targetUrl.slice(0, 52) + '...' : targetUrl, 600, 1340);
+
+      const link = document.createElement('a');
+      link.download = 'CODEWILL-v0.9.49-Exhibition-QR.png';
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+
+      showToast('인쇄용 고해상도 QR PNG가 저장되었습니다.');
+      playSFX('success');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('이 브라우저에서는 전체화면이 제한되어 있습니다.');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 2800);
+    }
+
+    /* =========================================================================
+       3. TIMER & WEB AUDIO API SFX MANAGER
+       ========================================================================= */
+    let activeTimers = [];
+    let activeIntervals = [];
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function registerTimeout(fn, delay) {
+      const id = setTimeout(fn, delay);
+      activeTimers.push(id);
+      return id;
+    }
+    function registerInterval(fn, delay) {
+      const id = setInterval(fn, delay);
+      activeIntervals.push(id);
+      return id;
+    }
+    function clearAllTimers() {
+      activeTimers.forEach(clearTimeout);
+      activeIntervals.forEach(clearInterval);
+      activeTimers = [];
+      activeIntervals = [];
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playSFX(type = 'tick') {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'pop') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'lock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(780, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        }
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('icon-sound');
+      const label = document.getElementById('label-sound');
+      icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+      icon.classList.toggle('text-[#06B6D4]', soundEnabled);
+      icon.classList.toggle('text-slate-500', !soundEnabled);
+      label.textContent = soundEnabled ? 'SFX' : 'OFF';
+      lucide.createIcons();
+      if (soundEnabled) playSFX('pop');
+    }
+
+    /* =========================================================================
+       4. STAGE NAVIGATION CONTROLLER
+       ========================================================================= */
+    function goToStage(stageNum) {
+      clearAllTimers();
+      for (let i = 0; i <= 4; i++) {
+        const el = document.getElementById(`stage-${i}`);
+        if (el) el.classList.remove('active', 'catalog-active');
+      }
+      const target = document.getElementById(`stage-${stageNum}`);
+      if (target) {
+        if (stageNum === 4) {
+          target.classList.add('catalog-active');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+          target.classList.add('active');
+        }
+      }
+      if (stageNum === 1) runStage1Hook();
+      else if (stageNum === 2) runStage2Reels();
+      else if (stageNum === 3) runStage3MottoAndGate();
+      lucide.createIcons();
+    }
+
+    function startExperience() {
+      initAudio();
+      playSFX('pop');
+      goToStage(1);
+    }
+
+    /* =========================================================================
+       5. STAGE 1: 3-SECOND KINETIC HOOK
+       ========================================================================= */
+    const hookSlides = [
+      { num: '3', main: '설치 없이, <span class="text-[#06B6D4]">지금 바로.</span>' },
+      { num: '2', main: '11개 언어 · <span class="text-[#818CF8]">내 손안의 코딩 부트캠프</span>' },
+      { num: '1', main: 'CODEWILL <span class="text-[#10B981]">v0.9.49</span>' }
+    ];
+
+    function runStage1Hook() {
+      let rem = 3000;
+      let lastIdx = -1;
+      const cdEl = document.getElementById('hook-countdown');
+      const barEl = document.getElementById('hook-progress-bar');
+      const box = document.getElementById('hook-text-container');
+
+      const renderSlide = (idx) => {
+        const s = hookSlides[idx];
+        box.innerHTML = `
+          <div class="glitch-pop">
+            <div class="font-mono text-6xl sm:text-7xl font-black text-[#06B6D4]/25 mb-2">${s.num}</div>
+            <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-tight">${s.main}</h2>
+          </div>
+        `;
+        playSFX('tick');
+      };
+
+      renderSlide(0);
+      lastIdx = 0;
+
+      registerInterval(() => {
+        rem = Math.max(0, rem - 50);
+        cdEl.textContent = (rem / 1000).toFixed(1) + 's';
+        barEl.style.width = ((rem / 3000) * 100) + '%';
+
+        const elapsed = 3000 - rem;
+        const idx = elapsed < 1000 ? 0 : elapsed < 2000 ? 1 : 2;
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          renderSlide(idx);
+        }
+        if (rem <= 0) goToStage(2);
+      }, 50);
+    }
+
+    /* =========================================================================
+       6. STAGE 2: A·B INTERACTIVE REELS PROMO (5 SCENES)
+       ========================================================================= */
+    const reelScenes = [
+      {
+        tag: 'SCENE 1/5 · 맞춤 학습',
+        badge: '비전공자 · 전공자 맞춤 트랙',
+        aText: '비전공자인데 코딩 시작할 수 있을까요?',
+        bText: '입문자용 직관적 가이드부터 전공자용 심화 최적화 트랙까지 수준에 맞춰 자동으로 안내해 드려요.',
+        visualHTML: () => `
+          <div class="space-y-2.5 text-xs">
+            <div class="flex justify-between font-mono text-[10px] text-slate-400">
+              <span>ADAPTIVE TRACK</span><span class="text-[#06B6D4]">AUTO-LEVEL</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/50">
+                <div class="font-bold text-white">비전공자 입문</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">시각화 + 한 줄 따라치기</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#6366F1]/15 border border-[#6366F1]/50">
+                <div class="font-bold text-white">전공자 심화</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">알고리즘·CS 아키텍처</div>
+              </div>
+            </div>
+          </div>
+        `,
+        onAnimate: () => {}
+      },
+      {
+        tag: 'SCENE 2/5 · Learning VM',
+        badge: '앱 내 Learning VM 즉시 컴파일',
+        aText: '스마트폰에서 코드가 진짜로 컴파일되나요?',
+        bText: '앱 내장 Learning VM이 작성 즉시 0.2초 만에 컴파일하고 결과를 터미널에 출력합니다!',
+        visualHTML: () => `
+          <div class="font-mono text-[11px] space-y-2">
+            <div class="flex justify-between text-slate-400 border-b border-slate-800 pb-1">
+              <span>main.py · Learning VM</span>
+              <span id="reel-vm-badge" class="text-[#06B6D4]">TYPING...</span>
+            </div>
+            <div id="reel-vm-code" class="text-slate-200 min-h-[44px] whitespace-pre-wrap"></div>
+            <div id="reel-vm-out" class="p-2 rounded-lg bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] hidden">
+              &gt; Compiled in 184ms · Hello, CODEWILL! 🚀
+            </div>
+          </div>
+        `,
+        onAnimate: () => {
+          const code = 'print("Hello, CODEWILL! 🚀")\n# 11개 언어 오프라인 즉시 실행';
+          let i = 0;
+          registerInterval(() => {
+            const el = document.getElementById('reel-vm-code');
+            if (!el) return;
+            if (i <= code.length) { el.textContent = code.slice(0, i); i += 3; }
+            else {
+              const out = document.getElementById('reel-vm-out');
+              const badge = document.getElementById('reel-vm-badge');
+              if (out && out.classList.contains('hidden')) {
+                out.classList.remove('hidden');
+                if (badge) { badge.textContent = '184ms OK'; badge.className = 'text-[#10B981] font-bold'; }
+                playSFX('success');
+              }
+            }
+          }, 60);
+        }
+      },
+      {
+        tag: 'SCENE 3/5 · 429 문제은행',
+        badge: '429 문제은행 & 실전 모의고사',
+        aText: '자격증이나 코딩테스트 대비도 가능한가요?',
+        bText: '429개 문제은행과 실전 타이머 모의고사, 즉시 오답 해설까지 한 번에 학습할 수 있어요.',
+        visualHTML: () => `
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between font-mono text-[10px] text-amber-400">
+              <span>Q.142 / 429</span><span>⏱ 00:45 · 정답률 84%</span>
+            </div>
+            <div class="text-slate-200 font-semibold text-[11px]">이진 탐색의 평균 시간 복잡도는?</div>
+            <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">A. O(n)</div>
+              <div id="quiz-ans" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 transition">B. O(log n)</div>
+            </div>
+            <div id="quiz-fb" class="text-[11px] text-[#10B981] opacity-0 transition-opacity">✓ 정답! 매 단계 탐색 범위가 절반으로 축소됩니다.</div>
+          </div>
+        `,
+        onAnimate: () => {
+          registerTimeout(() => {
+            const a = document.getElementById('quiz-ans');
+            const f = document.getElementById('quiz-fb');
+            if (a) a.className = 'p-2 rounded-lg bg-[#10B981]/20 border border-[#10B981] text-[#10B981] font-bold';
+            if (f) f.classList.remove('opacity-0');
+            playSFX('success');
+          }, 1400);
+        }
+      },
+      {
+        tag: 'SCENE 4/5 · 알고리즘 게임',
+        badge: '시각화 알고리즘 미니게임',
+        aText: '알고리즘 공부는 너무 지루하지 않나요?',
+        bText: '정렬과 탐색을 직접 움직이며 깨는 미니게임으로 원리를 자연스럽게 체득합니다!',
+        visualHTML: () => `
+          <div class="space-y-2">
+            <div class="flex justify-between font-mono text-[10px] text-slate-400">
+              <span>SORTING GAME</span><span id="sort-st" class="text-[#06B6D4]">SWAPPING...</span>
+            </div>
+            <div id="sort-bars" class="h-24 flex items-end justify-center gap-2 px-4">
+              <div class="w-7 bg-[#6366F1] rounded-t-md transition-all duration-500" style="height:82%"></div>
+              <div class="w-7 bg-[#06B6D4] rounded-t-md transition-all duration-500" style="height:35%"></div>
+              <div class="w-7 bg-[#6366F1] rounded-t-md transition-all duration-500" style="height:64%"></div>
+              <div class="w-7 bg-[#06B6D4] rounded-t-md transition-all duration-500" style="height:22%"></div>
+              <div class="w-7 bg-[#6366F1] rounded-t-md transition-all duration-500" style="height:94%"></div>
+            </div>
+          </div>
+        `,
+        onAnimate: () => {
+          const steps = [[35, 82, 22, 64, 94], [35, 22, 64, 82, 94], [22, 35, 64, 82, 94]];
+          let s = 0;
+          registerInterval(() => {
+            if (s >= steps.length) return;
+            const bars = document.querySelectorAll('#sort-bars > div');
+            steps[s].forEach((h, i) => {
+              if (bars[i]) {
+                bars[i].style.height = h + '%';
+                if (s === steps.length - 1) bars[i].className = 'w-7 bg-[#10B981] rounded-t-md transition-all duration-500';
+              }
+            });
+            if (s === steps.length - 1) {
+              const st = document.getElementById('sort-st');
+              if (st) { st.textContent = 'SORTED! +150 XP'; st.className = 'text-[#10B981] font-bold'; }
+              playSFX('success');
+            }
+            s++;
+          }, 850);
+        }
+      },
+      {
+        tag: 'SCENE 5/5 · 전 연령 학습',
+        badge: '아이부터 성인까지 전 연령 커리큘럼',
+        aText: '초등학생 아이부터 취준생·직장인까지 다 쓸 수 있나요?',
+        bText: '키즈 논리 퍼즐부터 학생 알고리즘, 성인 실무 프로젝트까지 온 가족이 함께 씁니다.',
+        visualHTML: () => `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-pink-500/15 border border-pink-500/40 bubble-pop">
+              <div class="text-lg">🧩</div><div class="text-[11px] font-bold text-white mt-1">키즈</div><div class="text-[9px] text-slate-300">블록·기초</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/40 bubble-pop">
+              <div class="text-lg">🎓</div><div class="text-[11px] font-bold text-white mt-1">학생</div><div class="text-[9px] text-slate-300">알고리즘·시험</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 bubble-pop">
+              <div class="text-lg">💼</div><div class="text-[11px] font-bold text-white mt-1">성인·취준</div><div class="text-[9px] text-slate-300">33 프로젝트</div>
+            </div>
+          </div>
+        `,
+        onAnimate: () => {}
+      }
+    ];
+
+    let reelIdx = 0, reelPaused = false, reelElapsed = 0;
+    const REEL_DURATION = 4500;
+
+    function runStage2Reels() {
+      reelIdx = 0; reelPaused = false;
+      updateReelPauseUI();
+      loadReelScene(0);
+    }
+
+    function loadReelScene(idx) {
+      clearAllTimers();
+      reelIdx = idx; reelElapsed = 0;
+      const sc = reelScenes[idx];
+      document.getElementById('reel-scene-tag').textContent = sc.tag;
+      document.getElementById('reel-badge').textContent = sc.badge;
+      document.getElementById('reel-counter').textContent = `${idx + 1} / ${reelScenes.length}`;
+
+      for (let i = 0; i < 5; i++) {
+        const b = document.getElementById(`reel-bar-${i}`);
+        if (b) b.style.width = i < idx ? '100%' : '0%';
+      }
+
+      document.getElementById('reel-chat-area').innerHTML = `
+        <div class="flex items-start gap-2.5 bubble-pop">
+          <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0">A</div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            <div class="text-[10px] font-bold text-amber-400 mb-0.5">비전공자 A</div>${sc.aText}
+          </div>
+        </div>
+        <div id="reel-b" class="flex items-start justify-end gap-2.5 opacity-0">
+          <div class="bg-gradient-to-br from-[#06B6D4]/20 to-[#6366F1]/25 border border-[#06B6D4]/40 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-sm text-white leading-relaxed max-w-[85%]">
+            <div class="text-[10px] font-bold text-[#06B6D4] mb-0.5">전공자 멘토 B</div>${sc.bText}
+          </div>
+          <div class="w-8 h-8 rounded-full bg-[#06B6D4]/20 border border-[#06B6D4]/50 flex items-center justify-center text-xs font-bold text-[#06B6D4] shrink-0">B</div>
+        </div>
+      `;
+      playSFX('pop');
+      registerTimeout(() => {
+        const b = document.getElementById('reel-b');
+        if (b) { b.classList.remove('opacity-0'); b.classList.add('bubble-pop'); playSFX('pop'); }
+      }, 700);
+
+      document.getElementById('reel-visual-area').innerHTML = sc.visualHTML();
+      if (sc.onAnimate) sc.onAnimate();
+
+      registerInterval(() => {
+        if (reelPaused) return;
+        reelElapsed += 100;
+        const bar = document.getElementById(`reel-bar-${reelIdx}`);
+        if (bar) bar.style.width = Math.min((reelElapsed / REEL_DURATION) * 100, 100) + '%';
+        if (reelElapsed >= REEL_DURATION) {
+          if (reelIdx < reelScenes.length - 1) loadReelScene(reelIdx + 1);
+          else goToStage(3);
+        }
+      }, 100);
+    }
+
+    function toggleReelPause() { reelPaused = !reelPaused; updateReelPauseUI(); }
+    function updateReelPauseUI() {
+      const icon = document.getElementById('icon-reel-pause');
+      if (icon) { icon.setAttribute('data-lucide', reelPaused ? 'play' : 'pause'); lucide.createIcons(); }
+    }
+    function prevReelScene() { loadReelScene(Math.max(0, reelIdx - 1)); }
+    function nextReelScene() { if (reelIdx < reelScenes.length - 1) loadReelScene(reelIdx + 1); else goToStage(3); }
+
+    /* =========================================================================
+       7. STAGE 3: MOTTO & GATE 5-LAYER SECURITY ANIMATION
+       ========================================================================= */
+    const gateLayers = [
+      { id: 1, title: 'GATE 1: 입력 검증 & 구문 격리', desc: 'Sanitization — 악성 구문 사전 차단' },
+      { id: 2, title: 'GATE 2: Learning VM 샌드박스 격리', desc: 'VM Isolation — 호스트 OS 완전 분리' },
+      { id: 3, title: 'GATE 3: 리소스·타임아웃 실시간 제어', desc: 'Resource Guard — 무한루프·메모리 초과 방지' },
+      { id: 4, title: 'GATE 4: 오프라인 로컬 암호화 저장소', desc: 'Zero-Leak Storage — 단말기 내 안전 보관' },
+      { id: 5, title: 'GATE 5: 런타임 무결성 검증 & 실행 차단', desc: 'Active Enforcement — 변조 탐지 및 즉시 보호' }
+    ];
+
+    function runStage3MottoAndGate() {
+      const mottoEl = document.getElementById('stage3-motto');
+      const gateEl = document.getElementById('stage3-gate');
+      const badge = document.getElementById('gate-status-badge');
+      const core = document.getElementById('gate-core');
+      const coreIcon = document.getElementById('gate-core-icon');
+      const coreLabel = document.getElementById('gate-core-label');
+
+      mottoEl.classList.remove('hidden');
+      gateEl.classList.add('hidden');
+      gateEl.classList.remove('flex');
+
+      for (let i = 1; i <= 5; i++) {
+        const r = document.getElementById(`gate-ring-${i}`);
+        if (r) r.classList.remove('verified', 'locked');
+      }
+      badge.textContent = 'SCANNING';
+      badge.className = 'font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+      core.className = 'relative z-10 w-24 h-24 rounded-2xl bg-[#0F172A] border border-slate-700 flex flex-col items-center justify-center shadow-2xl transition-all duration-500';
+      coreIcon.className = 'w-9 h-9 text-slate-400 transition-colors duration-500';
+      coreLabel.textContent = 'SCANNING';
+      coreLabel.className = 'font-mono text-[10px] font-bold text-slate-400 mt-1';
+
+      document.getElementById('gate-list').innerHTML = gateLayers.map(g => `
+        <div id="gate-item-${g.id}" class="p-3 rounded-xl bg-[#0F172A]/80 border border-slate-800 flex items-center justify-between gap-3 transition-all duration-400 opacity-50">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-slate-200">${g.title}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${g.desc}</div>
+          </div>
+          <span id="gate-tag-${g.id}" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-500 shrink-0">SCANNING</span>
+        </div>
+      `).join('');
+
+      playSFX('pop');
+
+      registerTimeout(() => {
+        mottoEl.classList.add('hidden');
+        gateEl.classList.remove('hidden');
+        gateEl.classList.add('flex');
+
+        gateLayers.forEach((g, idx) => {
+          registerTimeout(() => {
+            const ring = document.getElementById(`gate-ring-${g.id}`);
+            const item = document.getElementById(`gate-item-${g.id}`);
+            const tag = document.getElementById(`gate-tag-${g.id}`);
+
+            if (ring) ring.classList.add('verified');
+            if (tag) { tag.textContent = 'VERIFIED'; tag.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#06B6D4]/20 text-[#06B6D4] shrink-0'; }
+
+            registerTimeout(() => {
+              if (ring) { ring.classList.remove('verified'); ring.classList.add('locked'); }
+              if (item) { item.classList.remove('opacity-50', 'border-slate-800'); item.classList.add('opacity-100', 'border-[#10B981]/60', 'bg-[#10B981]/10'); }
+              if (tag) { tag.textContent = 'LOCKED'; tag.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/40 shrink-0'; }
+              playSFX('lock');
+
+              if (g.id === 5) {
+                badge.textContent = 'ALL 5 GATES LOCKED';
+                badge.className = 'font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/50';
+                core.className = 'relative z-10 w-24 h-24 rounded-2xl bg-[#10B981]/15 border-2 border-[#10B981] flex flex-col items-center justify-center shadow-lg shadow-[#10B981]/30 transition-all duration-500';
+                coreIcon.className = 'w-9 h-9 text-[#10B981]';
+                coreLabel.textContent = 'LOCKED';
+                coreLabel.className = 'font-mono text-[10px] font-bold text-[#10B981] mt-1';
+                playSFX('success');
+                registerTimeout(() => goToStage(4), 1300);
+              }
+            }, 260);
+          }, idx * 780 + 200);
+        });
+      }, 2200);
+    }
+
+    /* =========================================================================
+       8. STAGE 4: CATALOG DATA (11 LANGUAGES, 349 AI Q&A, 33 PROJECTS)
+       ========================================================================= */
+    const languagesData = [
+      { id: 'python', name: 'Python', file: 'main.py', ms: '182ms', code: `scores = [92, 88, 96, 94]\nprint(f"평균 점수: {sum(scores)/len(scores):.1f}점")\nprint("GATE 2 VM 격리 실행 완료")`, out: `평균 점수: 92.5점\nGATE 2 VM 격리 실행 완료` },
+      { id: 'js', name: 'JavaScript', file: 'app.js', ms: '145ms', code: `const langs = ['Python', 'JS', 'Rust', 'Dart'];\nconsole.log('Active:', langs.join(' · '));`, out: `Active: Python · JS · Rust · Dart` },
+      { id: 'java', name: 'Java', file: 'Main.java', ms: '310ms', code: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("CODEWILL v0.9.49 JVM Ready");\n  }\n}`, out: `CODEWILL v0.9.49 JVM Ready` },
+      { id: 'c', name: 'C', file: 'main.c', ms: '220ms', code: `#include <stdio.h>\nint main() {\n  int sum = 0;\n  for(int i=1; i<=10; i++) sum += i;\n  printf("1~10 합계: %d\\n", sum);\n}`, out: `1~10 합계: 55` },
+      { id: 'cpp', name: 'C++', file: 'main.cpp', ms: '248ms', code: `#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n  std::vector<int> v = {30, 10, 20};\n  std::sort(v.begin(), v.end());\n  for(int x : v) std::cout << x << " ";\n}`, out: `10 20 30` },
+      { id: 'go', name: 'Go', file: 'main.go', ms: '215ms', code: `package main\nimport "fmt"\nfunc main() {\n  fmt.Println("Go Offline VM Running!")\n}`, out: `Go Offline VM Running!` },
+      { id: 'rust', name: 'Rust', file: 'main.rs', ms: '290ms', code: `fn main() {\n  println!("[Rust] Memory-Safe Sandbox OK");\n}`, out: `[Rust] Memory-Safe Sandbox OK` },
+      { id: 'dart', name: 'Dart', file: 'main.dart', ms: '195ms', code: `void main() {\n  final app = 'CODEWILL v0.9.49';\n  print('Flutter/Dart Engine: $app');\n}`, out: `Flutter/Dart Engine: CODEWILL v0.9.49` },
+      { id: 'kotlin', name: 'Kotlin', file: 'Main.kt', ms: '285ms', code: `fun main() {\n  println("Android arm64-v8a Native Kotlin!")\n}`, out: `Android arm64-v8a Native Kotlin!` },
+      { id: 'sql', name: 'SQL', file: 'query.sql', ms: '110ms', code: `SELECT title, level FROM projects\nWHERE level = '중급' LIMIT 2;`, out: `| title             | level |\n| BFS 미로 탈출     | 중급  |\n| 포모도로 타이머   | 중급  |` },
+      { id: 'ts', name: 'TypeScript', file: 'index.ts', ms: '198ms', code: `interface Dev { name: string; track: string }\nconst u: Dev = { name: "Visitor", track: "Fullstack" };\nconsole.log(\`\${u.name} -> \${u.track}\`);`, out: `Visitor -> Fullstack` }
+    ];
+
+    let selectedLangId = 'python';
+    function renderLanguageTabs() {
+      document.getElementById('lang-tabs').innerHTML = languagesData.map(l => `
+        <button onclick="selectLanguage('${l.id}')" class="shrink-0 px-3.5 py-2 rounded-xl font-mono text-xs font-semibold transition ${
+          l.id === selectedLangId ? 'bg-[#06B6D4] text-[#070B14] shadow-lg shadow-[#06B6D4]/20' : 'bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-600'
+        }">${l.name}</button>
+      `).join('');
+      const cur = languagesData.find(l => l.id === selectedLangId);
+      document.getElementById('vm-filename').textContent = cur.file;
+      document.getElementById('vm-code').textContent = cur.code;
+      document.getElementById('vm-status').textContent = 'READY';
+      document.getElementById('vm-status').className = 'font-mono text-[11px] text-slate-500';
+      document.getElementById('vm-output').innerHTML = `<span class="text-slate-500">// '${cur.name}' 준비 완료. 실행 버튼을 눌러주세요.</span>`;
+    }
+    function selectLanguage(id) { selectedLangId = id; playSFX('pop'); renderLanguageTabs(); }
+    function runMiniVM() {
+      const cur = languagesData.find(l => l.id === selectedLangId);
+      const st = document.getElementById('vm-status');
+      const out = document.getElementById('vm-output');
+      st.textContent = 'COMPILING...'; st.className = 'font-mono text-[11px] text-[#06B6D4] animate-pulse';
+      out.innerHTML = `<span class="text-[#06B6D4]">$ learning-vm run ${cur.file}\n> Compiling bytecode in GATE 2 sandbox...</span>`;
+      playSFX('tick');
+      setTimeout(() => {
+        st.textContent = `DONE (${cur.ms})`; st.className = 'font-mono text-[11px] text-[#10B981] font-bold';
+        out.innerHTML = `<span class="text-slate-500">$ learning-vm run ${cur.file} (${cur.ms})</span>\n<span class="text-[#10B981]">${cur.out}</span>`;
+        playSFX('success');
+      }, 280);
+    }
+
+    const qaCategories = ['전체', '문법기초', '디버깅', '자료구조', '알고리즘', '실무팁'];
+    let selectedQACat = '전체';
+    const qaItems = [
+      { cat: '문법기초', q: 'Python 리스트와 튜플의 핵심 차이는 무엇인가요?', a: '리스트는 수정 가능한 가변(Mutable) 자료형, 튜플은 수정 불가능한 불변(Immutable) 자료형입니다.', code: 'a = [1, 2]; a[0] = 9  # OK\nb = (1, 2)            # Immutable' },
+      { cat: '디버깅', q: 'C/C++ Segmentation Fault 원인과 예방법은?', a: 'NULL 포인터 역참조나 배열 범위 초과 접근 시 발생합니다. 포인터 NULL 체크와 인덱스 경계 검사를 적용하세요.', code: 'if (ptr != NULL) printf("%d", *ptr);' },
+      { cat: '자료구조', q: '스택(Stack)과 큐(Queue)는 언제 구분해 쓰나요?', a: '스택은 후입선출(LIFO)로 실행 취소·DFS에, 큐는 선입선출(FIFO)로 작업 대기열·BFS에 사용합니다.', code: 'from collections import deque\nq = deque([start])' },
+      { cat: '알고리즘', q: '이진 탐색(Binary Search)의 전제 조건은?', a: '데이터가 반드시 정렬되어 있어야 하며, 매 단계 탐색 범위를 절반으로 줄여 O(log n) 시간에 찾습니다.', code: 'mid = (left + right) // 2' },
+      { cat: '실무팁', q: 'JavaScript에서 == 대신 === 를 써야 하는 이유는?', a: '===는 암묵적 타입 변환 없이 값과 타입을 모두 비교해 예기치 않은 버그를 방지합니다.', code: '0 === "0" // false (안전)' }
+    ];
+
+    function renderQAFilters() {
+      document.getElementById('qa-filters').innerHTML = qaCategories.map(c => `
+        <button onclick="selectedQACat='${c}';renderQAFilters();renderQA();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+          selectedQACat === c ? 'bg-[#6366F1] text-white' : 'bg-[#0F172A] text-slate-400 border border-slate-800 hover:text-slate-200'
+        }">${c}</button>
+      `).join('');
+    }
+    function renderQA() {
+      const kw = (document.getElementById('qa-search').value || '').trim().toLowerCase();
+      const list = qaItems.filter(i => (selectedQACat === '전체' || i.cat === selectedQACat) && (!kw || i.q.toLowerCase().includes(kw) || i.a.toLowerCase().includes(kw)));
+      document.getElementById('qa-list').innerHTML = list.length ? list.map(i => `
+        <details class="group bg-[#0F172A] border border-slate-800 rounded-2xl overflow-hidden open:border-[#6366F1]/50 transition">
+          <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-[#6366F1]/15 text-[#A5B4FC] font-mono text-[11px] font-semibold">${i.cat}</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-100 group-open:text-[#06B6D4]">${i.q}</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 group-open:rotate-180 transition-transform"></i>
+          </summary>
+          <div class="px-4 pb-4 pt-1 border-t border-slate-800/80 space-y-2.5">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${i.a}</p>
+            <pre class="p-3 rounded-xl bg-[#070B14] border border-slate-800 font-mono text-xs text-[#06B6D4] overflow-x-auto">${i.code}</pre>
+          </div>
+        </details>
+      `).join('') : `<div class="p-6 text-center text-sm text-slate-500 bg-[#0F172A] border border-slate-800 rounded-2xl">검색 결과가 없습니다.</div>`;
+      lucide.createIcons();
+    }
+
+    const projLevels = ['전체', '입문', '중급', '심화'];
+    let selectedProjLevel = '전체', showAllProj = false;
+    const projectsData = [
+      { id: 1, title: '로봇 미로 길찾기 퍼즐', lang: 'Python', level: '입문', time: '25분' },
+      { id: 2, title: '구구단 마스터 퀴즈 봇', lang: 'Python', level: '입문', time: '20분' },
+      { id: 3, title: '숫자 야구 추리 게임', lang: 'JavaScript', level: '입문', time: '30분' },
+      { id: 4, title: '단위·환율 변환 계산기', lang: 'Kotlin', level: '입문', time: '30분' },
+      { id: 5, title: '단어 암기 플래시카드', lang: 'Dart', level: '입문', time: '35분' },
+      { id: 6, title: '가위바위보 승률 통계기', lang: 'C', level: '입문', time: '25분' },
+      { id: 7, title: '이진 탐색 보물찾기', lang: 'Python', level: '입문', time: '30분' },
+      { id: 8, title: '버블/퀵 정렬 시각화 레이스', lang: 'JavaScript', level: '중급', time: '45분' },
+      { id: 9, title: 'BFS 최단거리 미로 탈출', lang: 'Python', level: '중급', time: '50분' },
+      { id: 10, title: '스택 괄호 짝맞추기 디펜스', lang: 'C++', level: '중급', time: '40분' },
+      { id: 11, title: '오프라인 가계부 SQL 분석', lang: 'SQL', level: '중급', time: '45분' },
+      { id: 12, title: '포모도로 집중 타이머 앱', lang: 'TypeScript', level: '중급', time: '40분' },
+      { id: 13, title: 'REST API 모의 서버 구축', lang: 'Go', level: '중급', time: '55분' },
+      { id: 14, title: '할 일 관리 칸반 보드', lang: 'TypeScript', level: '중급', time: '50분' },
+      { id: 15, title: '학생 성적 관리 DB 시스템', lang: 'SQL', level: '중급', time: '45분' },
+      { id: 16, title: '하노이의 탑 시뮬레이터', lang: 'Python', level: '중급', time: '40분' },
+      { id: 17, title: '다익스트라 지하철 노선도', lang: 'Java', level: '심화', time: '70분' },
+      { id: 18, title: '스도쿠 백트래킹 솔버', lang: 'Rust', level: '심화', time: '80분' },
+      { id: 19, title: '미니 JSON 파서 직접 구현', lang: 'Rust', level: '심화', time: '90분' },
+      { id: 20, title: '경량 HTTP 라우터 엔진', lang: 'Go', level: '심화', time: '75분' },
+      { id: 21, title: 'LRU 캐시 메모리 시뮬레이터', lang: 'C++', level: '심화', time: '65분' },
+      { id: 22, title: '블록체인 해시 체인 검증기', lang: 'Go', level: '심화', time: '85분' }
+    ];
+
+    function renderProjFilters() {
+      document.getElementById('proj-filters').innerHTML = projLevels.map(lv => `
+        <button onclick="selectedProjLevel='${lv}';renderProjFilters();renderProjects();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+          selectedProjLevel === lv ? 'bg-pink-500 text-white' : 'bg-[#0F172A] text-slate-400 border border-slate-800 hover:text-slate-200'
+        }">${lv}</button>
+      `).join('');
+    }
+    function toggleAllProjects() { showAllProj = !showAllProj; renderProjects(); }
+    function renderProjects() {
+      const list = selectedProjLevel === '전체' ? projectsData : projectsData.filter(p => p.level === selectedProjLevel);
+      const visible = showAllProj ? list : list.slice(0, 9);
+      document.getElementById('proj-grid').innerHTML = visible.map(p => `
+        <div class="bg-[#0F172A] border border-slate-800 hover:border-[#06B6D4]/40 rounded-2xl p-4 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+              <span class="text-slate-500">#${String(p.id).padStart(2, '0')}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-[#06B6D4]">${p.lang}</span>
+            </div>
+            <h3 class="font-bold text-sm text-white mb-2">${p.title}</h3>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+            <span>예상 ${p.time}</span>
+            <span class="font-semibold ${p.level === '심화' ? 'text-pink-400' : p.level === '중급' ? 'text-amber-400' : 'text-[#10B981]'}">${p.level}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('btn-proj-toggle');
+      if (list.length <= 9) btn.classList.add('hidden');
+      else {
+        btn.classList.remove('hidden');
+        btn.innerHTML = showAllProj
+          ? `<span>접기</span><i data-lucide="chevron-up" class="w-4 h-4"></i>`
+          : `<span>${list.length}개 전체 펼치기 (총 33개 수록)</span><i data-lucide="chevron-down" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      }
+    }
+
+    function openDownloadModal() {
+      const m = document.getElementById('download-modal');
+      document.getElementById('direct-apk-link').href = getActiveApkUrl();
+      m.classList.remove('hidden'); m.classList.add('flex');
+      playSFX('pop'); lucide.createIcons();
+    }
+    function closeDownloadModal() {
+      const m = document.getElementById('download-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       9. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBoothQR();
+      renderLanguageTabs();
+      renderQAFilters();
+      renderQA();
+      renderProjFilters();
+      renderProjects();
+      lucide.createIcons();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('play') === '1') goToStage(1);
+      else goToStage(0);
+    });
+  </script>
+</body>
+</html>
