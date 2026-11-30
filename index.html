@@ -213,8 +213,8 @@
           </button>
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">배포된 카탈로그 HTTPS URL (자동으로 ?play=1 부착)</label>
-          <input id="input-booth-url" type="url" placeholder="예: https://my-booth.netlify.app/index.html"
+          <label class="block text-[11px] text-slate-400 mb-1">APK 다운로드 URL (기본: GitHub Releases 최신 APK)</label>
+          <input id="input-apk-url" type="text" placeholder="https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest/download/CODEWILL-0.9.49-arm64-v8a.apk"
             class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:border-[#06B6D4]" />
         </div>
         <div>
@@ -478,6 +478,31 @@
         <a href="#sec-download" class="shrink-0 px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">APK 다운로드</a>
       </div>
     </header>
+
+    <!-- In-App Browser Warning Banner (Shown automatically in Instagram/Kakao/FB/Naver/Line) -->
+    <div id="inapp-warning-banner" class="hidden bg-gradient-to-r from-amber-500/20 via-[#0F172A] to-[#06B6D4]/20 border-b border-amber-500/40 px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+        <div class="flex items-start gap-2.5 text-xs sm:text-sm">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <span id="inapp-banner-title" class="font-bold text-amber-300">인스타 인앱 브라우저에서는 APK 다운로드가 차단됩니다.</span>
+            <span id="inapp-banner-desc" class="text-slate-300 block sm:inline sm:ml-1">크롬(외부 브라우저)으로 열면 즉시 다운로드할 수 있어요.</span>
+          </div>
+        </div>
+        <div id="inapp-banner-actions" class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <button onclick="openCurrentPageInChrome(true)"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#070B14] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>크롬으로 열기</span>
+          </button>
+          <button onclick="copyApkLink()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>링크 복사</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-20">
 
@@ -746,7 +771,7 @@
 
   <!-- ==================== APK DOWNLOAD & INSTALL GUIDE MODAL ==================== -->
   <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-lg bg-[#0F172A] border border-slate-700 rounded-3xl p-6 shadow-2xl relative">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#0F172A] border border-slate-700 rounded-3xl p-6 shadow-2xl relative">
       <button onclick="closeDownloadModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
@@ -761,11 +786,98 @@
         </div>
       </div>
 
-      <a id="direct-apk-link" href="./CODEWILL-0.9.49-arm64-v8a.apk" download="CODEWILL-0.9.49-arm64-v8a.apk"
-        class="w-full mb-4 py-3 px-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
-        <i data-lucide="file-down" class="w-4 h-4"></i>
-        <span>지금 APK 파일 직접 다운로드</span>
-      </a>
+      <!-- Case 1: Android In-App Browser (Instagram, KakaoTalk, etc.) -->
+      <div id="modal-inapp-android" class="hidden space-y-3 mb-4">
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200 leading-relaxed">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5 mb-1">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            인앱 브라우저 다운로드 차단 감지
+          </div>
+          인스타그램 등 인앱 브라우저에서는 보안 정책상 <span class="font-mono text-white">.apk</span> 직접 다운로드가 막힙니다. 아래 버튼으로 크롬에서 바로 받아주세요!
+        </div>
+
+        <button onclick="openApkInChrome()"
+          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#10B981]/20 hover:brightness-110 transition">
+          <i data-lucide="chrome" class="w-4 h-4"></i>
+          <span>크롬으로 바로 APK 다운로드</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openCurrentPageInChrome(true)"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+            <span>현재 페이지 크롬 열기</span>
+          </button>
+          <button onclick="copyApkLink()"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#10B981]"></i>
+            <span>APK 링크 복사</span>
+          </button>
+        </div>
+
+        <!-- Visual 2-Step Guide -->
+        <div class="p-3.5 rounded-2xl bg-[#070B14] border border-slate-800 text-xs space-y-2">
+          <div class="font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-amber-400"></i>
+            버튼이 반응하지 않을 때 (2단계 수동 이동)
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="font-mono text-[#06B6D4] font-bold">STEP 1</span>
+              <p class="mt-1">화면 우측 상단 <strong class="text-white">⋯</strong> (더보기) 버튼 터치</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="font-mono text-[#10B981] font-bold">STEP 2</span>
+              <p class="mt-1"><strong class="text-white">[외부 브라우저에서 열기]</strong> 선택</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case 2: iOS (iPhone / iPad) -->
+      <div id="modal-ios-guide" class="hidden space-y-3 mb-4">
+        <div class="p-3.5 rounded-2xl bg-[#6366F1]/15 border border-[#6366F1]/40 text-xs text-slate-200 leading-relaxed">
+          <div class="font-bold text-[#A5B4FC] flex items-center gap-1.5 mb-1">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            Android (arm64-v8a) 전용 설치 파일입니다
+          </div>
+          현재 iOS(아이폰/아이패드)로 접속하셨습니다. APK 파일은 안드로이드 기기에서만 설치할 수 있으며, 아이폰에서는 웹 카탈로그의 <strong>11개 언어 Learning VM</strong>을 바로 체험해 보실 수 있습니다.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="copyApkLink()"
+            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#10B981]"></i>
+            <span>안드로이드용 APK 링크 복사</span>
+          </button>
+          <button onclick="closeDownloadModal(); document.getElementById('sec-languages').scrollIntoView({behavior:'smooth'});"
+            class="py-3 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#6366F1] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+            <span>웹 Learning VM 체험하기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Case 3: Standard External Browser (Chrome, Samsung Internet, PC) -->
+      <div id="modal-standard-dl" class="space-y-2.5 mb-4">
+        <a id="direct-apk-link" href="https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest/download/CODEWILL-0.9.49-arm64-v8a.apk" download="CODEWILL-0.9.49-arm64-v8a.apk"
+          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#06B6D4] text-[#070B14] font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>지금 APK 파일 직접 다운로드</span>
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="release-page-link" href="https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest" target="_blank" rel="noopener noreferrer"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="github" class="w-3.5 h-3.5 text-slate-300"></i>
+            <span>GitHub 릴리즈 페이지</span>
+          </a>
+          <button onclick="copyApkLink()"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+            <span>APK 링크 복사</span>
+          </button>
+        </div>
+      </div>
 
       <div class="space-y-2.5 text-xs text-slate-300 bg-[#070B14] border border-slate-800 rounded-2xl p-4">
         <div class="font-bold text-white flex items-center gap-1.5">
@@ -779,7 +891,11 @@
         </ol>
       </div>
 
-      <div class="mt-5 flex justify-end">
+      <div class="mt-5 flex items-center justify-between">
+        <a href="https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest" target="_blank" rel="noopener noreferrer"
+          class="text-[11px] font-mono text-slate-400 hover:text-[#06B6D4] underline underline-offset-2 transition">
+          릴리즈 페이지 바로가기 ↗
+        </a>
         <button onclick="closeDownloadModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">닫기</button>
       </div>
     </div>
@@ -1176,11 +1292,110 @@
     })();
 
     /* =========================================================================
-       2. BOOTH URL & APK CONFIGURATION (localStorage)
+       2. BOOTH URL & APK CONFIGURATION (localStorage) + IN-APP BROWSER ESCAPE
        ========================================================================= */
     const STORAGE_BOOTH_URL = 'codewill_booth_url_v1';
     const STORAGE_APK_URL = 'codewill_apk_url_v1';
-    const DEFAULT_APK_URL = './CODEWILL-0.9.49-arm64-v8a.apk';
+    const DEFAULT_FALLBACK_SITE_URL = 'https://kimdog-lab.github.io/kimdog.github.io/';
+    const DEFAULT_APK_URL = 'https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest/download/CODEWILL-0.9.49-arm64-v8a.apk';
+    const DEFAULT_RELEASE_PAGE_URL = 'https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest';
+
+    function detectEnvironment() {
+      const ua = navigator.userAgent || navigator.vendor || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isInstagram = /Instagram/i.test(ua);
+      const isInApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line|wv\)/i.test(ua);
+      return { isAndroid, isIOS, isInstagram, isInApp };
+    }
+
+    function openInChromeIntent(targetUrl) {
+      const cleanUrl = targetUrl.replace(/^https?:\/\//i, '');
+      const encodedFallback = encodeURIComponent(targetUrl);
+      const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodedFallback};end`;
+      window.location.href = intentUrl;
+    }
+
+    function openCurrentPageInChrome(withDlParam = true) {
+      const env = detectEnvironment();
+      let target = DEFAULT_FALLBACK_SITE_URL;
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        target = window.location.origin + window.location.pathname;
+      }
+      try {
+        const u = new URL(target);
+        if (withDlParam) u.searchParams.set('dl', '1');
+        else u.searchParams.set('play', '1');
+        target = u.toString();
+      } catch {}
+
+      if (env.isAndroid) {
+        openInChromeIntent(target);
+      } else {
+        copyTextToClipboard(target);
+        showToast('주소가 복사되었습니다. 사파리/외부 브라우저에 붙여넣어 열어주세요.');
+      }
+    }
+
+    function openApkInChrome() {
+      const env = detectEnvironment();
+      const apkUrl = getActiveApkUrl();
+      if (env.isAndroid) {
+        openInChromeIntent(apkUrl);
+      } else {
+        window.location.href = apkUrl;
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function copyApkLink() {
+      const apkUrl = getActiveApkUrl();
+      copyTextToClipboard(apkUrl);
+      showToast('APK 다운로드 링크가 클립보드에 복사되었습니다.');
+      playSFX('success');
+    }
+
+    function setupInAppBanner() {
+      const env = detectEnvironment();
+      const banner = document.getElementById('inapp-warning-banner');
+      if (!banner || !env.isInApp) return;
+
+      banner.classList.remove('hidden');
+      const titleEl = document.getElementById('inapp-banner-title');
+      const descEl = document.getElementById('inapp-banner-desc');
+      const actionsEl = document.getElementById('inapp-banner-actions');
+
+      if (env.isIOS) {
+        titleEl.textContent = '인앱 브라우저(iOS)로 접속 중입니다.';
+        descEl.textContent = 'APK는 Android 전용이며, 웹 Learning VM은 지금 바로 체험할 수 있습니다.';
+        actionsEl.innerHTML = `
+          <button onclick="copyApkLink()"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#06B6D4]"></i>
+            <span>APK 링크 복사</span>
+          </button>
+        `;
+      } else if (!env.isInstagram) {
+        titleEl.textContent = '인앱 브라우저에서는 APK 다운로드가 차단될 수 있습니다.';
+      }
+      lucide.createIcons();
+    }
 
     function isPublicHost() {
       const proto = window.location.protocol;
@@ -1195,7 +1410,7 @@
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
           base = window.location.origin + window.location.pathname;
         } else {
-          base = 'https://codewill.app/catalog';
+          base = DEFAULT_FALLBACK_SITE_URL;
         }
       }
       try {
@@ -1203,7 +1418,7 @@
         u.searchParams.set('play', '1');
         return u.toString();
       } catch {
-        return 'https://codewill.app/catalog?play=1';
+        return DEFAULT_FALLBACK_SITE_URL + '?play=1';
       }
     }
 
@@ -1950,7 +2165,26 @@
 
     function openDownloadModal() {
       const m = document.getElementById('download-modal');
-      document.getElementById('direct-apk-link').href = getActiveApkUrl();
+      const apkUrl = getActiveApkUrl();
+      document.getElementById('direct-apk-link').href = apkUrl;
+
+      const env = detectEnvironment();
+      const inAppAndroidEl = document.getElementById('modal-inapp-android');
+      const iosGuideEl = document.getElementById('modal-ios-guide');
+      const standardDlEl = document.getElementById('modal-standard-dl');
+
+      inAppAndroidEl.classList.add('hidden');
+      iosGuideEl.classList.add('hidden');
+      standardDlEl.classList.add('hidden');
+
+      if (env.isIOS) {
+        iosGuideEl.classList.remove('hidden');
+      } else if (env.isInApp && env.isAndroid) {
+        inAppAndroidEl.classList.remove('hidden');
+      } else {
+        standardDlEl.classList.remove('hidden');
+      }
+
       m.classList.remove('hidden'); m.classList.add('flex');
       playSFX('pop'); lucide.createIcons();
     }
@@ -1964,6 +2198,7 @@
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       updateBoothQR();
+      setupInAppBanner();
       renderLanguageTabs();
       renderQAFilters();
       renderQA();
@@ -1972,8 +2207,14 @@
       lucide.createIcons();
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get('play') === '1') goToStage(1);
-      else goToStage(0);
+      if (params.get('dl') === '1') {
+        goToStage(4);
+        setTimeout(() => openDownloadModal(), 250);
+      } else if (params.get('play') === '1') {
+        goToStage(1);
+      } else {
+        goToStage(0);
+      }
     });
   </script>
 </body>
