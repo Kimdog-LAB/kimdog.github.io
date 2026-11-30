@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CODEWILL v0.9.49 — CODE IMAGINATION INTO REALITY</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';document.head.appendChild(s);"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -15,88 +17,59 @@
       --neon-violet: #8b5cf6;
       --neon-magenta: #ec4899;
       --neon-emerald: #10b981;
-      --neon-gold: #fbbf24;
     }
-
     * { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #050811;
-      color: #F8FAFC;
+      margin: 0; padding: 0;
+      background-color: #050811; color: #F8FAFC;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
     }
-
-    .font-mono-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    /* Glassmorphism */
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
     .glass-card {
-      background: rgba(12, 18, 34, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(12, 18, 34, 0.74);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
-
-    /* Stage Visibility */
     .stage-section { display: none; }
     .stage-section.active { display: flex; }
     .stage-section.catalog-active { display: block; }
 
-    /* Pulsing Neon QR Aura */
     @keyframes neonAura {
       0%, 100% {
-        box-shadow: 0 0 22px rgba(0, 240, 255, 0.45), 0 0 55px rgba(139, 92, 246, 0.25), inset 0 0 14px rgba(0, 240, 255, 0.2);
+        box-shadow: 0 0 22px rgba(0, 240, 255, 0.45), 0 0 55px rgba(139, 92, 246, 0.25);
         border-color: rgba(0, 240, 255, 0.65);
       }
       50% {
-        box-shadow: 0 0 36px rgba(236, 72, 153, 0.5), 0 0 75px rgba(0, 240, 255, 0.35), inset 0 0 20px rgba(139, 92, 246, 0.28);
+        box-shadow: 0 0 36px rgba(236, 72, 153, 0.5), 0 0 75px rgba(0, 240, 255, 0.35);
         border-color: rgba(139, 92, 246, 0.85);
       }
     }
-    .qr-aura {
-      animation: neonAura 3.4s ease-in-out infinite;
-    }
+    .qr-aura { animation: neonAura 3.4s ease-in-out infinite; }
 
-    /* Chromatic Glitch Typography */
     @keyframes chromaticGlitch {
       0% { transform: scale(0.84) skewX(-6deg); opacity: 0; text-shadow: -6px 0 #00f0ff, 6px 0 #ec4899; filter: blur(6px); }
       45% { transform: scale(1.06) skewX(3deg); opacity: 1; text-shadow: 4px 0 #00f0ff, -4px 0 #ec4899; filter: blur(0); }
-      75% { transform: scale(0.98) skewX(-1deg); text-shadow: -2px 0 #8b5cf6, 2px 0 #10b981; }
       100% { transform: scale(1) skewX(0); opacity: 1; text-shadow: 0 0 28px rgba(0, 240, 255, 0.65); }
     }
-    .glitch-pop {
-      animation: chromaticGlitch 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .glitch-pop { animation: chromaticGlitch 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    /* Screen Shake for Implosion Shockwave */
     @keyframes screenShake {
       0%, 100% { transform: translate(0, 0); }
-      15% { transform: translate(-7px, 5px); }
-      30% { transform: translate(7px, -6px); }
-      45% { transform: translate(-5px, -4px); }
-      60% { transform: translate(5px, 5px); }
-      75% { transform: translate(-3px, 2px); }
+      20% { transform: translate(-7px, 5px); }
+      40% { transform: translate(7px, -6px); }
+      60% { transform: translate(-5px, -4px); }
+      80% { transform: translate(5px, 4px); }
     }
-    .shake-impact {
-      animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
+    .shake-impact { animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
 
-    /* Spring Chat Bubble Entrance */
     @keyframes springBubble {
-      0% { opacity: 0; transform: translateY(16px) scale(0.9); }
-      65% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.02); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .bubble-in {
-      animation: springBubble 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
+    .bubble-in { animation: springBubble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-    /* Reels Floating Orbs */
     @keyframes floatOrb {
       0%, 100% { transform: translate(0, 0) scale(1); }
       50% { transform: translate(18px, -22px) scale(1.12); }
@@ -104,66 +77,48 @@
     .orb-float { animation: floatOrb 6s ease-in-out infinite; }
     .orb-float-rev { animation: floatOrb 7.5s ease-in-out infinite reverse; }
 
-    /* Holographic Rotating GATE Rings */
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     .gate-ring {
-      position: absolute;
-      border-radius: 9999px;
-      border: 2px dashed rgba(148, 163, 184, 0.22);
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.5s ease;
+      position: absolute; border-radius: 9999px;
+      border: 2px dashed rgba(148, 163, 184, 0.24);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .gate-ring.spin-cw { animation: spinSlow 14s linear infinite; }
     .gate-ring.spin-ccw { animation: spinRev 11s linear infinite; }
     .gate-ring.verified {
-      border-style: solid;
-      border-color: #00f0ff;
+      border-style: solid; border-color: #00f0ff;
       box-shadow: 0 0 22px rgba(0, 240, 255, 0.6), inset 0 0 14px rgba(0, 240, 255, 0.25);
     }
     .gate-ring.locked {
-      border-style: solid;
-      border-color: #10b981;
+      border-style: solid; border-color: #10b981;
       box-shadow: 0 0 28px rgba(16, 185, 129, 0.65), inset 0 0 16px rgba(16, 185, 129, 0.28);
     }
 
-    /* Laser Sweep inside GATE Core */
     @keyframes laserSweep {
       0% { top: 0%; opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
+      15%, 85% { opacity: 1; }
       100% { top: 100%; opacity: 0; }
     }
     .laser-line {
-      position: absolute;
-      left: 0; right: 0;
-      height: 2px;
+      position: absolute; left: 0; right: 0; height: 2px;
       background: linear-gradient(90deg, transparent, #00f0ff, #ffffff, #00f0ff, transparent);
       box-shadow: 0 0 12px #00f0ff;
       animation: laserSweep 1.6s linear infinite;
     }
 
-    /* Scroll Reveal */
-    .reveal-on-scroll {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal-on-scroll.revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal-on-scroll { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal-on-scroll.revealed { opacity: 1; transform: translateY(0); }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #050811; }
     ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
 <body class="bg-[#050811] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
 
-  <!-- ==================== FLOATING TOP-RIGHT MINI CONTROL BAR ==================== -->
+  <!-- FLOATING TOP-RIGHT CONTROL BAR -->
   <nav aria-label="Quick Controls" class="fixed top-3 right-3 z-50 flex items-center gap-1.5 p-1.5 rounded-2xl glass-card shadow-2xl">
     <button id="btn-sound-toggle" type="button" onclick="toggleSound()"
       class="px-2.5 py-1.5 rounded-xl bg-slate-800/85 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 flex items-center gap-1 transition" title="사운드 켜기/끄기">
@@ -180,29 +135,27 @@
     </button>
   </nav>
 
-  <!-- ==================== AUDIO UNLOCK FLOATING PILL (FOR ?play=1 AUTOPLAY) ==================== -->
+  <!-- AUDIO UNLOCK FLOATING PILL -->
   <button id="audio-unlock-pill" type="button" onclick="unlockAudioFromPill()"
     class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 via-violet-500 to-fuchsia-500 text-white font-extrabold text-xs shadow-[0_0_28px_rgba(0,240,255,0.55)] animate-bounce flex items-center gap-2">
     <span>탭하여 사운드 켜기 🔊</span>
   </button>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <!-- TOAST -->
   <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-400/50 text-xs font-semibold text-cyan-200 shadow-2xl backdrop-blur-md">
-    알림 메시지
+    알림
   </div>
 
-  <!-- ==================== STAGE 0: EXHIBITION BOOTH QR STAND (CLEAN PUBLIC UI) ==================== -->
+  <!-- ==================== STAGE 0: EXHIBITION QR STAND ==================== -->
   <section id="stage-0" class="stage-section min-h-screen w-full relative flex-col items-center justify-center p-4 pt-16 sm:p-8 overflow-hidden">
-    <!-- Animated Ambient Aurora / Nebula Canvas -->
     <canvas id="stage0-aurora-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <!-- Left: Exhibition Brand Showcase -->
+    <div class="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Info & CTA -->
       <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/35 text-cyan-300 font-mono-code text-xs font-bold backdrop-blur-md">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>EXHIBITION INTERACTIVE SHOWCASE ·</span>
-          <!-- Hidden 5-Tap Operator Trigger on v0.9.49 Badge -->
+          <span>EXHIBITION SHOWCASE ·</span>
           <button id="version-secret-trigger" type="button" onclick="handleVersionTap()"
             class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-white font-extrabold tracking-wide cursor-pointer select-none focus:outline-none">
             v0.9.49
@@ -223,31 +176,58 @@
           </p>
         </div>
 
-        <!-- Primary Glowing CTA Button -->
-        <div class="pt-3 flex justify-center lg:justify-start">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-mono-code text-lg font-black text-cyan-300">11</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">오프라인 언어</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-mono-code text-lg font-black text-violet-300">429</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">문제은행·모의고사</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-mono-code text-lg font-black text-emerald-300">349</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">오프라인 AI Q&amp;A</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-mono-code text-lg font-black text-fuchsia-300">GATE 5</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">5중 보안 격리</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
           <button type="button" onclick="startShowcaseWithSound()"
-            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-violet-500 to-fuchsia-500 text-white font-black text-sm sm:text-base shadow-[0_0_32px_rgba(0,240,255,0.45)] hover:shadow-[0_0_46px_rgba(139,92,246,0.65)] hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2.5">
-            <span>▶</span>
-            <span>지금 바로 체험하기 (사운드 ON)</span>
+            class="px-7 py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 text-slate-950 font-black text-sm sm:text-base shadow-[0_0_30px_rgba(0,240,255,0.45)] hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+            <span>▶ 지금 바로 체험하기</span>
+          </button>
+          <button type="button" onclick="goToStage(4)"
+            class="px-5 py-4 rounded-2xl glass-card hover:bg-slate-800/90 text-slate-200 font-bold text-sm transition">
+            전체 카탈로그 보기
           </button>
         </div>
       </div>
 
-      <!-- Right: Crisp High-Contrast QR Standee Card -->
-      <div class="lg:col-span-5 flex flex-col items-center">
-        <div class="w-full max-w-xs sm:max-w-sm glass-card qr-aura rounded-[2rem] p-6 text-center space-y-4">
-          <div class="text-[11px] font-mono-code font-bold tracking-[0.2em] text-cyan-300 uppercase">
-            SCAN WITH CAMERA
+      <!-- Right QR Code Standee Card -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="qr-aura w-full max-w-xs sm:max-w-sm glass-card rounded-[2rem] p-6 border-2 border-cyan-400/50 text-center space-y-4">
+          <div class="flex items-center justify-between text-[11px] font-mono-code text-cyan-300 font-bold">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              SCAN TO LAUNCH
+            </span>
+            <span class="text-slate-400">?play=1</span>
           </div>
 
-          <!-- Pure White High-Contrast Quiet Zone Frame -->
-          <div class="bg-white rounded-2xl p-3.5 inline-flex items-center justify-center shadow-inner mx-auto">
-            <canvas id="qr-canvas" width="248" height="248" class="w-56 h-56 sm:w-60 sm:h-60 block rounded-lg"></canvas>
+          <div class="bg-white rounded-2xl p-3.5 shadow-inner flex items-center justify-center">
+            <canvas id="qr-canvas" width="560" height="560" class="w-56 h-56 sm:w-64 sm:h-64 block"></canvas>
+            <img id="qr-fallback-img" alt="CODEWILL v0.9.49 QR Code" class="hidden w-56 h-56 sm:w-64 sm:h-64 block" />
           </div>
 
           <div class="space-y-1">
-            <p class="text-sm font-extrabold text-white">스마트폰 카메라로 스캔하세요</p>
-            <p class="text-[11px] text-slate-400">스캔 즉시 인터랙티브 릴스 &amp; 카탈로그가 실행됩니다</p>
+            <div class="text-sm font-extrabold text-white">스마트폰 카메라로 스캔하세요</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              3초 훅 → A·B 대화형 릴스 → 아크 코어 락온 → 전체 카탈로그로 자동 전환됩니다.
+            </p>
           </div>
         </div>
       </div>
@@ -256,25 +236,20 @@
 
   <!-- ==================== STAGE 1: 3-SECOND KINETIC HOOK ==================== -->
   <section id="stage-1" class="stage-section min-h-screen w-full relative flex-col items-center justify-center p-6 text-center overflow-hidden">
-    <!-- Warp Starfield + Shockwave Rings + Radial Sparks Canvas -->
     <canvas id="stage1-warp-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
     <div class="max-w-2xl mx-auto space-y-6 relative z-10">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/20 border border-violet-400/50 text-violet-200 font-mono-code text-xs font-bold backdrop-blur-md">
         <span>CODEWILL v0.9.49 · INITIALIZING ENGINE</span>
       </div>
-
       <div id="hook-countdown" class="text-8xl sm:text-[10rem] leading-none font-black font-mono-code text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-300 to-fuchsia-400 glitch-pop">
         3
       </div>
-
       <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight drop-shadow-[0_0_18px_rgba(0,240,255,0.4)]">
         11개 언어 · 오프라인 Learning VM
       </h2>
       <p class="text-sm sm:text-base text-slate-300">
         인터넷 없이 스마트폰 안에서 즉시 컴파일하고 배우는 올인원 코딩 엔진
       </p>
-
       <div class="pt-4">
         <button type="button" onclick="goToStage(2)"
           class="px-5 py-2.5 rounded-xl glass-card hover:bg-slate-800/80 text-xs font-bold text-slate-200 transition">
@@ -284,18 +259,14 @@
     </div>
   </section>
 
-  <!-- ==================== STAGE 2: A·B INTERACTIVE REELS (5 SCENES) ==================== -->
+  <!-- ==================== STAGE 2: A·B INTERACTIVE REELS ==================== -->
   <section id="stage-2" class="stage-section min-h-screen w-full relative flex-col items-center justify-center p-4 pt-16 pb-8 overflow-hidden bg-[#050811]">
-    <!-- Floating Neon Orbs Background -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
       <div class="orb-float absolute top-16 left-1/4 w-72 h-72 rounded-full bg-cyan-500/20 blur-[90px]"></div>
       <div class="orb-float-rev absolute bottom-16 right-1/4 w-80 h-80 rounded-full bg-fuchsia-500/20 blur-[100px]"></div>
-      <div class="orb-float absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-violet-500/15 blur-[85px]"></div>
     </div>
 
-    <!-- 9:16 Sleek Mobile Reel Card -->
     <div class="relative z-10 w-full max-w-sm mx-auto glass-card rounded-[2.2rem] border border-cyan-400/25 shadow-[0_0_50px_rgba(0,240,255,0.14)] overflow-hidden flex flex-col">
-      <!-- Top Glowing Story Progress Bars -->
       <div class="p-4 pb-2.5 space-y-3 bg-slate-950/80">
         <div id="reels-progress-bars" class="grid grid-cols-5 gap-1.5"></div>
         <div class="flex items-center justify-between text-xs">
@@ -313,69 +284,57 @@
         </div>
       </div>
 
-      <!-- Reels Dynamic Body -->
-      <div class="p-4 flex-1 flex flex-col justify-between gap-4 min-h-[450px] bg-gradient-to-b from-slate-900/50 to-slate-950/90">
+      <div class="p-4 flex-1 flex flex-col justify-between gap-4 min-h-[440px] bg-gradient-to-b from-slate-900/50 to-slate-950/90">
         <div>
-          <span id="reels-badge" class="inline-block px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono-code text-[10px] font-bold mb-2">
-            SCENE 01
-          </span>
-          <h3 id="reels-title" class="text-lg font-black text-white leading-snug">
-            비전공자·전공자 맞춤 학습
-          </h3>
+          <span id="reels-badge" class="inline-block px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono-code text-[10px] font-bold mb-2">SCENE 01</span>
+          <h3 id="reels-title" class="text-lg font-black text-white leading-snug">비전공자·전공자 맞춤 학습</h3>
         </div>
-
-        <!-- Dynamic Spring A·B Dialogue Bubbles -->
         <div id="reels-dialogue" class="space-y-2.5"></div>
-
-        <!-- Animated Interactive Mini-Mockup -->
         <div id="reels-mockup" class="rounded-2xl bg-slate-950/95 border border-slate-800 p-3.5 text-xs shadow-inner"></div>
       </div>
 
-      <!-- Playback Controls -->
       <div class="p-3 bg-slate-950/95 border-t border-slate-800 flex items-center justify-between gap-2">
-        <button type="button" onclick="reelsPrev()"
-          class="flex-1 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
-          ◀ 이전
-        </button>
-        <button id="btn-reels-pause" type="button" onclick="reelsTogglePause()"
-          class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-300 transition">
-          ⏸ 일시정지
-        </button>
-        <button type="button" onclick="reelsNext()"
-          class="flex-1 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
-          다음 ▶
-        </button>
+        <button type="button" onclick="reelsPrev()" class="flex-1 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">◀ 이전</button>
+        <button id="btn-reels-pause" type="button" onclick="reelsTogglePause()" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-300 transition">⏸ 일시정지</button>
+        <button type="button" onclick="reelsNext()" class="flex-1 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">다음 ▶</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== STAGE 3: PURE VISUAL PLASMA TORNADO -> IMPLOSION -> GATE 5-LAYER SECURITY ==================== -->
+  <!-- ==================== STAGE 3: ARC REACTOR CHARGING × TACTICAL HUD -> GATE 5-LAYER SECURITY ==================== -->
   <section id="stage-3" class="stage-section min-h-screen w-full relative flex-col items-center justify-center p-5 overflow-hidden bg-[#050811]">
-    <!-- Full-screen Pure Visual Energy Tornado + Lightning + Shockwave Canvas (NO TEXT PARTICLES) -->
-    <canvas id="tornado-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    <canvas id="reactor-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    <!-- Phase A: Slogan Over Pure Visual Energy Vortex -->
+    <!-- Phase A: Arc Reactor Charging & Tactical HUD Scope -->
     <div id="stage3-phase-a" class="relative z-10 text-center max-w-3xl mx-auto px-4 space-y-4">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-200 font-mono-code text-xs font-bold backdrop-blur-md">
-        <span>⚡ PURE CODING ENERGY · 11 LANGUAGES</span>
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span>⚛️ ARC CORE IGNITION · 11-LANGUAGE REACTOR</span>
       </div>
-
-      <h2 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-tight glitch-pop drop-shadow-[0_0_32px_rgba(0,240,255,0.6)]">
-        CODE <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-violet-400 to-fuchsia-400">IMAGINATION</span><br />INTO REALITY
+      <h2 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-tight glitch-pop drop-shadow-[0_0_32px_rgba(0,240,255,0.65)]">
+        CODE <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400">IMAGINATION</span><br />INTO REALITY
       </h2>
-
-      <p class="font-mono-code text-xs sm:text-sm text-cyan-300 tracking-[0.2em] uppercase font-bold">
+      <p class="font-mono-code text-xs sm:text-sm text-cyan-300 tracking-[0.22em] uppercase font-bold">
         Learn to build what you imagine
       </p>
-
       <p class="text-base sm:text-xl text-slate-100 font-bold drop-shadow">
         당신의 상상을 현실로 만드는 코딩을 배우세요
       </p>
+
+      <!-- Live Reactor Charge Telemetry Bar -->
+      <div class="max-w-xs mx-auto pt-2 space-y-1.5">
+        <div class="flex items-center justify-between font-mono-code text-[11px] font-bold">
+          <span id="reactor-status-text" class="text-cyan-300 tracking-widest">TARGET LOCKING...</span>
+          <span id="reactor-pct-text" class="text-white">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-900/90 border border-cyan-500/35 overflow-hidden p-0.5">
+          <div id="reactor-charge-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-400 shadow-[0_0_14px_#00f0ff] transition-all duration-75"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- Phase B: GATE 5-Layer Holographic Security Core -->
+    <!-- Phase B: GATE 5-Layer Holographic Security Shield -->
     <div id="stage3-phase-b" class="hidden relative z-10 w-full max-w-4xl mx-auto flex-col lg:flex-row items-center justify-center gap-8 glass-card p-6 sm:p-8 rounded-3xl border border-cyan-400/35 shadow-[0_0_60px_rgba(0,240,255,0.18)]">
-      <!-- Concentric 5-Layer Holographic Shield -->
       <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center shrink-0">
         <div id="gate-ring-5" class="gate-ring spin-cw w-64 h-64 sm:w-72 sm:h-72"></div>
         <div id="gate-ring-4" class="gate-ring spin-ccw w-52 h-52 sm:w-60 sm:h-60"></div>
@@ -390,18 +349,14 @@
         </div>
       </div>
 
-      <!-- GATE 1..5 HUD Status List -->
       <div class="w-full flex-1 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-mono-code text-cyan-400 font-bold">GATE 5-LAYER HOLOGRAPHIC SHIELD</div>
             <h3 class="text-xl font-black text-white">5중 보안 격리 검증</h3>
           </div>
-          <span id="gate-status-badge" class="font-mono-code text-[11px] px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-            SCANNING
-          </span>
+          <span id="gate-status-badge" class="font-mono-code text-[11px] px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">SCANNING</span>
         </div>
-
         <div id="gate-list" class="space-y-2"></div>
       </div>
     </div>
@@ -416,24 +371,21 @@
 
   <!-- ==================== STAGE 4: FULL INTERACTIVE CATALOG ==================== -->
   <section id="stage-4" class="stage-section w-full min-h-screen bg-[#050811] pb-16 relative">
-    <!-- Subtle Floating Background Particle Canvas -->
     <canvas id="stage4-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
 
-    <!-- In-App Browser Warning Banner -->
     <div id="inapp-banner" class="hidden sticky top-0 z-40 bg-gradient-to-r from-violet-900/95 via-cyan-900/95 to-emerald-900/95 border-b border-cyan-400/40 px-4 py-2.5 backdrop-blur-md">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs pr-0 sm:pr-44">
         <div class="flex items-center gap-2 text-slate-100 text-center sm:text-left">
           <span>⚠️</span>
           <span>인앱 브라우저(인스타그램/카카오톡 등)에서는 APK 다운로드가 차단될 수 있습니다. Chrome으로 열어주세요.</span>
         </div>
-        <button id="btn-inapp-chrome" type="button" onclick="openInChrome(false)"
+        <button type="button" onclick="openInChrome(false)"
           class="shrink-0 px-3.5 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition">
           크롬으로 열기 ↗
         </button>
       </div>
     </div>
 
-    <!-- Hero Header -->
     <header class="relative z-10 border-b border-slate-800/80 pt-16 pb-12 px-4 sm:px-6 bg-gradient-to-b from-cyan-950/25 via-transparent to-transparent">
       <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div class="space-y-4 max-w-2xl">
@@ -455,15 +407,14 @@
           </button>
           <button type="button" onclick="goToStage(3)"
             class="px-4 py-3.5 rounded-2xl glass-card hover:bg-slate-800 text-cyan-300 font-bold text-xs sm:text-sm transition">
-            🌪 화려한 토네이도 &amp; GATE 다시보기
+            ⚛️ 아크 코어 &amp; GATE 다시보기
           </button>
         </div>
       </div>
     </header>
 
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-16 mt-12">
-
-      <!-- SECTION 1: 11개 언어 미니 Learning VM -->
+      <!-- 01: 11개 언어 미니 Learning VM -->
       <section id="sec-vm" class="space-y-5 reveal-on-scroll">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -472,9 +423,7 @@
           </div>
           <p class="text-xs text-slate-400">언어를 선택하고 코드를 수정한 뒤 바로 실행해 보세요.</p>
         </div>
-
         <div id="vm-lang-tabs" class="flex flex-wrap gap-2"></div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
             <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
@@ -484,21 +433,20 @@
                 ▶ VM 즉시 실행
               </button>
             </div>
-            <textarea id="vm-code-input" rows="9" spellcheck="false"
+            <textarea id="vm-code-input" rows="8" spellcheck="false"
               class="w-full flex-1 bg-slate-950/90 text-slate-100 font-mono-code text-xs sm:text-sm p-4 focus:outline-none resize-y leading-relaxed"></textarea>
           </div>
-
           <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
             <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
               <span class="font-mono-code text-xs text-emerald-300 font-bold">GATE SANDBOX OUTPUT</span>
               <span id="vm-exec-time" class="font-mono-code text-[11px] text-slate-400">READY</span>
             </div>
-            <pre id="vm-output" class="flex-1 bg-slate-950/95 text-emerald-300 font-mono-code text-xs sm:text-sm p-4 whitespace-pre-wrap overflow-x-auto leading-relaxed min-h-[210px]">▶ [VM 즉시 실행] 버튼을 눌러 바이트코드 컴파일 결과를 확인하세요.</pre>
+            <pre id="vm-output" class="flex-1 bg-slate-950/95 text-emerald-300 font-mono-code text-xs sm:text-sm p-4 whitespace-pre-wrap overflow-x-auto leading-relaxed min-h-[190px]">▶ [VM 즉시 실행] 버튼을 눌러 바이트코드 컴파일 결과를 확인하세요.</pre>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 2: 349 오프라인 AI Q&A -->
+      <!-- 02: 349 오프라인 AI Q&A -->
       <section id="sec-qa" class="space-y-5 reveal-on-scroll">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -507,17 +455,15 @@
           </div>
           <p class="text-xs text-slate-400">인터넷 연결 없이 즉시 검색되는 핵심 코딩 질의응답</p>
         </div>
-
         <div class="flex flex-col sm:flex-row gap-3">
           <input id="qa-search" type="text" oninput="renderQA()" placeholder="궁금한 개념을 검색하세요 (예: 변수, VM, GATE, 정렬, SQL)..."
             class="flex-1 px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
           <div id="qa-filters" class="flex flex-wrap gap-1.5 items-center"></div>
         </div>
-
         <div id="qa-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- SECTION 3: 33 실전 프로젝트 쇼케이스 -->
+      <!-- 03: 33 실전 프로젝트 -->
       <section id="sec-projects" class="space-y-5 reveal-on-scroll">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -526,17 +472,15 @@
           </div>
           <div id="proj-filters" class="flex flex-wrap gap-1.5"></div>
         </div>
-
         <div id="proj-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- SECTION 4: 기술 스택 & 로드맵 -->
+      <!-- 04: 기술 스택 & 로드맵 -->
       <section id="sec-roadmap" class="space-y-8 reveal-on-scroll">
         <div>
           <span class="font-mono-code text-xs text-cyan-400 font-bold">04 · TECH STACK &amp; ROADMAP</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">기술 스택 &amp; 개발 로드맵</h2>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-card rounded-2xl p-4 space-y-1.5">
             <div class="text-xs font-mono-code text-cyan-300 font-bold">UI FRAMEWORK</div>
@@ -559,7 +503,6 @@
             <p class="text-xs text-slate-400">349개 핵심 Q&amp;A 로컬 인덱싱·즉시 응답</p>
           </div>
         </div>
-
         <div class="glass-card rounded-2xl p-5 sm:p-6">
           <h3 class="text-base font-bold text-white mb-4">CODEWILL 개발 로드맵</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
@@ -583,7 +526,6 @@
       </section>
     </main>
 
-    <!-- Clean Public Footer -->
     <footer class="relative z-10 mt-20 border-t border-slate-800/80 py-10 px-4 text-center space-y-4">
       <div class="font-mono-code text-xs sm:text-sm font-bold tracking-widest text-cyan-300">
         CODEWILL v0.9.49 · CODE IMAGINATION INTO REALITY
@@ -598,7 +540,7 @@
     </footer>
   </section>
 
-  <!-- ==================== HIDDEN OPERATOR / BOOTH ADMIN MODAL (?admin=1 OR 5-TAP v0.9.49) ==================== -->
+  <!-- ==================== HIDDEN OPERATOR MODAL ==================== -->
   <div id="operator-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl border border-cyan-500/40 space-y-4">
       <div class="flex items-center justify-between">
@@ -608,8 +550,6 @@
         </div>
         <button type="button" onclick="closeOperatorModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">닫기</button>
       </div>
-
-      <!-- Quick Kiosk & Print Tools -->
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="downloadStandeePNG()"
           class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition">
@@ -620,10 +560,9 @@
           ⛶ 키오스크 전체화면
         </button>
       </div>
-
       <div class="space-y-3 text-xs pt-1">
         <div>
-          <label for="input-booth-url" class="block font-semibold text-slate-300 mb-1">커스텀 부스 웹 URL (비우면 현재 주소 자동 감지)</label>
+          <label for="input-booth-url" class="block font-semibold text-slate-300 mb-1">커스텀 부스 웹 URL (비우면 자동 감지)</label>
           <input id="input-booth-url" type="url" placeholder="https://kimdog-lab.github.io/kimdog.github.io/"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono-code text-xs focus:outline-none focus:border-cyan-400" />
         </div>
@@ -633,7 +572,6 @@
             class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono-code text-xs focus:outline-none focus:border-cyan-400" />
         </div>
       </div>
-
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" onclick="resetBoothSettings()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">초기화</button>
         <button type="button" onclick="saveBoothSettings()" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold">저장 및 QR 갱신</button>
@@ -641,7 +579,7 @@
     </div>
   </div>
 
-  <!-- ==================== APK DOWNLOAD MODAL (IN-APP & OS SMART HANDLING) ==================== -->
+  <!-- ==================== APK DOWNLOAD MODAL ==================== -->
   <div id="download-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="w-full max-w-lg glass-card rounded-3xl p-6 shadow-2xl border border-slate-700 relative max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -652,49 +590,32 @@
         <button type="button" onclick="closeDownloadModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">✕</button>
       </div>
 
-      <!-- Android In-App Browser Panel -->
       <div id="modal-inapp-android" class="hidden p-4 rounded-2xl bg-violet-500/15 border border-violet-500/40 space-y-2.5">
-        <div class="text-xs font-bold text-violet-200">
-          📱 인스타그램/인앱 브라우저 감지됨 (다운로드 차단 우회)
-        </div>
+        <div class="text-xs font-bold text-violet-200">📱 인스타그램/인앱 브라우저 감지됨 (다운로드 차단 우회)</div>
         <button type="button" onclick="openInChrome(true)"
           class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-sm hover:brightness-110 transition">
           크롬으로 바로 APK 다운로드 ↗
         </button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="openInChrome(false)"
-            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
-            현재 페이지 크롬 열기
-          </button>
-          <button type="button" onclick="copyApkUrl()"
-            class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 transition">
-            APK 링크 복사
-          </button>
+          <button type="button" onclick="openInChrome(false)" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">현재 페이지 크롬 열기</button>
+          <button type="button" onclick="copyApkUrl()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 transition">APK 링크 복사</button>
         </div>
         <div class="text-[11px] text-slate-300 bg-slate-950/75 rounded-xl p-2.5 leading-relaxed">
           <strong>수동 전환 안내:</strong> 우측 상단 <strong class="text-white">⋯</strong> → <strong class="text-cyan-300">외부 브라우저에서 열기</strong>를 누르세요.
         </div>
       </div>
 
-      <!-- iOS Notice Panel -->
       <div id="modal-ios-notice" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 space-y-3 text-xs">
         <div class="font-bold text-amber-300">🍎 iOS (iPhone / iPad) 안내</div>
-        <p class="text-slate-300 leading-relaxed">
-          CODEWILL v0.9.49 APK는 <strong>Android 전용</strong> 설치 파일입니다. 아이폰에서는 웹 Learning VM으로 11개 언어를 바로 체험해 보세요!
-        </p>
+        <p class="text-slate-300 leading-relaxed">CODEWILL v0.9.49 APK는 <strong>Android 전용</strong>입니다. 아이폰에서는 웹 Learning VM으로 11개 언어를 바로 체험해 보세요!</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="closeDownloadModal(); document.getElementById('sec-vm').scrollIntoView({behavior:'smooth'});"
-            class="py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs transition">
-            웹 Learning VM 바로 체험
-          </button>
+            class="py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs transition">웹 Learning VM 체험</button>
           <button type="button" onclick="copyApkUrl()"
-            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">
-            안드로이드용 링크 복사
-          </button>
+            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">안드로이드용 링크 복사</button>
         </div>
       </div>
 
-      <!-- Standard Browser Direct Download -->
       <div id="modal-standard-actions" class="space-y-2.5">
         <a id="direct-apk-link" href="https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest/download/CODEWILL-0.9.49-arm64-v8a.apk" download="CODEWILL-0.9.49-arm64-v8a.apk"
           class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
@@ -706,7 +627,6 @@
         </button>
       </div>
 
-      <!-- 3-Step Install Guide -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs text-slate-300">
         <div class="font-bold text-white">안드로이드 설치 안내</div>
         <ol class="list-decimal list-inside space-y-1 text-slate-400 leading-relaxed">
@@ -718,1499 +638,1190 @@
     </div>
   </div>
 
-  <!-- ==================== SINGLE CLEAN JAVASCRIPT BLOCK ==================== -->
+  <!-- ==================== COMPLETE SELF-CONTAINED SCRIPT ==================== -->
   <script>
     (function () {
       'use strict';
 
-      /* =====================================================================
-         1. CONSTANTS, STORAGE & ENVIRONMENT DETECTION
-         ===================================================================== */
-      const STORAGE_BOOTH_URL = 'codewill_booth_url_v3';
-      const STORAGE_APK_URL = 'codewill_apk_url_v3';
+      /* 1. CONSTANTS, ENV, TIMERS & UTILITIES */
+      const STORAGE_BOOTH_URL = 'codewill_booth_url_v1';
+      const STORAGE_APK_URL = 'codewill_apk_url_v1';
       const DEFAULT_BOOTH_FALLBACK = 'https://kimdog-lab.github.io/kimdog.github.io/';
       const DEFAULT_APK_URL = 'https://github.com/Kimdog-LAB/kimdog.github.io/releases/latest/download/CODEWILL-0.9.49-arm64-v8a.apk';
 
-      let soundEnabled = true;
-      let audioCtx = null;
-      let activeTimers = [];
+      const activeTimers = [];
+      const activeRAFs = { stage0: null, stage1: null, stage3: null, stage4: null };
       let toastTimer = null;
-      let activeRAFs = {};
 
-      function detectEnv() {
-        const ua = navigator.userAgent || '';
-        const isAndroid = /Android/i.test(ua);
-        const isIOS = /iPhone|iPad|iPod/i.test(ua);
-        const isInApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\/|Twitter|Snapchat/i.test(ua);
-        return { isAndroid, isIOS, isInApp };
-      }
-
-      function registerTimeout(fn, ms) {
-        const id = setTimeout(fn, ms);
+      function registerTimeout(fn, delay) {
+        const id = setTimeout(fn, delay);
         activeTimers.push(id);
         return id;
       }
-
       function clearAllTimers() {
-        while (activeTimers.length > 0) clearTimeout(activeTimers.pop());
+        while (activeTimers.length) clearTimeout(activeTimers.pop());
       }
-
       function stopRAF(key) {
         if (activeRAFs[key]) {
           cancelAnimationFrame(activeRAFs[key]);
-          delete activeRAFs[key];
+          activeRAFs[key] = null;
         }
       }
-
       function stopAllStageCanvases() {
-        stopRAF('stage0');
-        stopRAF('stage1');
-        stopRAF('stage3');
-        stopTornadoAudio();
+        Object.keys(activeRAFs).forEach(stopRAF);
+        stopReactorAudio();
+      }
+
+      function detectEnv() {
+        const ua = navigator.userAgent || '';
+        return {
+          isAndroid: /Android/i.test(ua),
+          isIOS: /iPhone|iPad|iPod/i.test(ua),
+          isInApp: /Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\/|Twitter|Snapchat/i.test(ua)
+        };
       }
 
       function showToast(msg) {
-        const el = document.getElementById('toast-box');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
       }
 
-      /* =====================================================================
-         2. CINEMATIC WEB AUDIO API SOUND ENGINE (ZERO EXTERNAL AUDIO FILES)
-         ===================================================================== */
-      let tornadoSoundNodes = null;
+      /* 2. WEB AUDIO SYNTHESIZER */
+      let soundEnabled = true;
+      let audioCtx = null;
+      let reactorNodes = null;
 
-      function ensureAudioContext() {
+      function getAudioCtx() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          audioCtx = new AC();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          if (AC) audioCtx = new AC();
         }
         return audioCtx;
       }
 
-      function checkAutoplayAudioPill() {
-        const pill = document.getElementById('audio-unlock-pill');
-        if (!pill) return;
-        if (!soundEnabled) { pill.classList.add('hidden'); return; }
-        if (!audioCtx || audioCtx.state === 'suspended') {
-          pill.classList.remove('hidden');
-        } else {
-          pill.classList.add('hidden');
-        }
-      }
-
-      function unlockAudioSilently() {
-        const ctx = ensureAudioContext();
-        if (ctx && ctx.state === 'running') {
-          const pill = document.getElementById('audio-unlock-pill');
-          if (pill) pill.classList.add('hidden');
-        }
-      }
-
-      window.unlockAudioFromPill = function () {
-        soundEnabled = true;
-        ensureAudioContext();
-        const pill = document.getElementById('audio-unlock-pill');
-        if (pill) pill.classList.add('hidden');
-        playSFX('sparkle');
-      };
-
-      // Global first-interaction unlock
-      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-        window.addEventListener(evt, () => {
-          if (soundEnabled) unlockAudioSilently();
-        }, { passive: true });
-      });
-
-      function stopTornadoAudio() {
-        if (!tornadoSoundNodes) return;
-        try {
-          const now = audioCtx ? audioCtx.currentTime : 0;
-          if (tornadoSoundNodes.masterGain && audioCtx) {
-            tornadoSoundNodes.masterGain.gain.cancelScheduledValues(now);
-            tornadoSoundNodes.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
-          }
-          setTimeout(() => {
-            try {
-              if (tornadoSoundNodes) {
-                tornadoSoundNodes.sources.forEach((s) => { try { s.stop(); } catch (e) {} });
-              }
-            } catch (e) {}
-            tornadoSoundNodes = null;
-          }, 180);
-        } catch (e) {
-          tornadoSoundNodes = null;
-        }
-      }
-
-      function startTornadoAudio() {
-        stopTornadoAudio();
-        if (!soundEnabled) return;
-        const ctx = ensureAudioContext();
-        if (!ctx || ctx.state !== 'running') { checkAutoplayAudioPill(); return; }
-
-        const now = ctx.currentTime;
-        const masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(0.001, now);
-        masterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.8);
-        masterGain.gain.linearRampToValueAtTime(0.22, now + 3.8);
-        masterGain.connect(ctx.destination);
-
-        // Filtered white noise (swirling wind)
-        const bufSize = ctx.sampleRate * 2;
-        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-        const data = noiseBuf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = noiseBuf;
-        noise.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.Q.setValueAtTime(2.8, now);
-        filter.frequency.setValueAtTime(240, now);
-        filter.frequency.exponentialRampToValueAtTime(1600, now + 3.9);
-
-        noise.connect(filter);
-        filter.connect(masterGain);
-        noise.start(now);
-
-        // Detuned sawtooth plasma hum rising in pitch
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        osc1.type = 'sawtooth';
-        osc2.type = 'sawtooth';
-        osc1.frequency.setValueAtTime(65, now);
-        osc1.frequency.exponentialRampToValueAtTime(195, now + 3.9);
-        osc2.frequency.setValueAtTime(67.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(201, now + 3.9);
-
-        const sawFilter = ctx.createBiquadFilter();
-        sawFilter.type = 'lowpass';
-        sawFilter.frequency.setValueAtTime(320, now);
-        sawFilter.frequency.exponentialRampToValueAtTime(1800, now + 3.9);
-
-        const sawGain = ctx.createGain();
-        sawGain.gain.setValueAtTime(0.28, now);
-
-        osc1.connect(sawFilter);
-        osc2.connect(sawFilter);
-        sawFilter.connect(sawGain);
-        sawGain.connect(masterGain);
-        osc1.start(now);
-        osc2.start(now);
-
-        tornadoSoundNodes = { masterGain, sources: [noise, osc1, osc2] };
-      }
-
-      function playSFX(type, param) {
-        if (!soundEnabled) return;
-        const ctx = ensureAudioContext();
-        if (!ctx || ctx.state !== 'running') { checkAutoplayAudioPill(); return; }
-        const now = ctx.currentTime;
-
-        try {
-          if (type === 'subdrop') {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(120, now);
-            osc.frequency.exponentialRampToValueAtTime(34, now + 0.55);
-            gain.gain.setValueAtTime(0.32, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.62);
-          } else if (type === 'tick') {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            const f = param ? 680 + param * 110 : 780;
-            osc.frequency.setValueAtTime(f, now);
-            osc.frequency.exponentialRampToValueAtTime(f * 1.45, now + 0.09);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.12);
-          } else if (type === 'boom') {
-            // Cinematic sub-bass impact + filtered sweep
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(150, now);
-            osc.frequency.exponentialRampToValueAtTime(28, now + 0.75);
-            gain.gain.setValueAtTime(0.42, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.82);
-
-            const nBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.45), ctx.sampleRate);
-            const ch = nBuf.getChannelData(0);
-            for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-            const nSrc = ctx.createBufferSource();
-            nSrc.buffer = nBuf;
-            const lpf = ctx.createBiquadFilter();
-            lpf.type = 'lowpass';
-            lpf.frequency.setValueAtTime(1800, now);
-            lpf.frequency.exponentialRampToValueAtTime(120, now + 0.42);
-            const nGain = ctx.createGain();
-            nGain.gain.setValueAtTime(0.24, now);
-            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-            nSrc.connect(lpf); lpf.connect(nGain); nGain.connect(ctx.destination);
-            nSrc.start(now);
-          } else if (type === 'pop') {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(420, now);
-            osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.085);
-          } else if (type === 'sparkle') {
-            [880, 1174.66, 1567.98].forEach((freq, i) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq, now + i * 0.055);
-              gain.gain.setValueAtTime(0.08, now + i * 0.055);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
-              osc.connect(gain); gain.connect(ctx.destination);
-              osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.24);
-            });
-          } else if (type === 'gatelock') {
-            // Ascending pentatonic futuristic lock-in chime (GATE 1..5)
-            const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
-            const f = notes[(param || 1) - 1] || 523.25;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f, now);
-            osc.frequency.exponentialRampToValueAtTime(f * 1.5, now + 0.14);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + 0.3);
-          } else if (type === 'major9') {
-            // Shimmering Major-9th chord on ALL 5 GATES LOCKED
-            [261.63, 329.63, 392.0, 493.88, 587.33, 783.99].forEach((freq, i) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-              osc.frequency.setValueAtTime(freq, now + i * 0.03);
-              gain.gain.setValueAtTime(0.065, now + i * 0.03);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-              osc.connect(gain); gain.connect(ctx.destination);
-              osc.start(now + i * 0.03); osc.stop(now + 1.2);
-            });
-          }
-        } catch (e) {}
-      }
-
-      window.toggleSound = function () {
-        soundEnabled = !soundEnabled;
+      function updateSoundUI() {
         const icon = document.getElementById('sound-icon');
         const label = document.getElementById('sound-label');
         if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
         if (label) label.textContent = soundEnabled ? 'ON' : 'OFF';
+      }
+
+      window.toggleSound = function () {
+        soundEnabled = !soundEnabled;
+        updateSoundUI();
         if (!soundEnabled) {
-          stopTornadoAudio();
-          const pill = document.getElementById('audio-unlock-pill');
-          if (pill) pill.classList.add('hidden');
+          stopReactorAudio();
         } else {
-          ensureAudioContext();
+          const ctx = getAudioCtx();
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
           playSFX('pop');
         }
       };
 
       window.startShowcaseWithSound = function () {
         soundEnabled = true;
-        ensureAudioContext();
+        updateSoundUI();
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const pill = document.getElementById('audio-unlock-pill');
+        if (pill) pill.classList.add('hidden');
         window.goToStage(1);
       };
 
-      /* =====================================================================
-         3. PURE JS ISO/IEC 18004 QR CODE ENCODER (GF(256) LEVEL M, NO CDN)
-         ===================================================================== */
-      const QRCodeGen = (function () {
-        const EXP = new Uint8Array(512);
-        const LOG = new Uint8Array(256);
-        let x = 1;
-        for (let i = 0; i < 255; i++) {
-          EXP[i] = x; LOG[x] = i; x <<= 1;
-          if (x & 0x100) x ^= 0x11d;
+      window.unlockAudioFromPill = function () {
+        soundEnabled = true;
+        updateSoundUI();
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().then(() => playSFX('sparkle')).catch(() => {});
+        } else {
+          playSFX('sparkle');
         }
-        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        const pill = document.getElementById('audio-unlock-pill');
+        if (pill) pill.classList.add('hidden');
+      };
 
-        const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
-
-        function rsGeneratorPoly(ecCount) {
-          let poly = [1];
-          for (let i = 0; i < ecCount; i++) {
-            const next = new Array(poly.length + 1).fill(0);
-            for (let j = 0; j < poly.length; j++) {
-              next[j] ^= poly[j];
-              next[j + 1] ^= gfMul(poly[j], EXP[i]);
-            }
-            poly = next;
-          }
-          return poly;
-        }
-
-        function rsEncode(data, ecCount) {
-          const gen = rsGeneratorPoly(ecCount);
-          const res = new Uint8Array(ecCount);
-          for (let i = 0; i < data.length; i++) {
-            const factor = data[i] ^ res[0];
-            for (let j = 0; j < ecCount - 1; j++) res[j] = res[j + 1];
-            res[ecCount - 1] = 0;
-            for (let j = 0; j < ecCount; j++) res[j] ^= gfMul(gen[j + 1], factor);
-          }
-          return res;
-        }
-
-        const LEVEL_M = [
-          null,
-          [16, 10, [[1, 16]]],
-          [28, 16, [[1, 28]]],
-          [44, 26, [[1, 44]]],
-          [64, 18, [[2, 32]]],
-          [86, 24, [[2, 43]]],
-          [108, 16, [[4, 27]]],
-          [124, 18, [[4, 31]]],
-          [154, 22, [[2, 38], [2, 39]]],
-          [182, 22, [[3, 36], [2, 37]]],
-          [216, 26, [[4, 43], [1, 44]]]
-        ];
-
-        const ALIGN_POS = [
-          [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-          [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
-        ];
-
-        function utf8Bytes(str) {
-          const out = [];
-          for (let i = 0; i < str.length; i++) {
-            const c = str.charCodeAt(i);
-            if (c < 0x80) out.push(c);
-            else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
-            else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
-          }
-          return out;
-        }
-
-        function bchFormat(data5) {
-          let d = data5 << 10;
-          for (let i = 4; i >= 0; i--) if (d & (1 << (i + 10))) d ^= (0x537 << i);
-          return ((data5 << 10) | d) ^ 0x5412;
-        }
-
-        function bchVersion(ver) {
-          let d = ver << 12;
-          for (let i = 5; i >= 0; i--) if (d & (1 << (i + 12))) d ^= (0x1f25 << i);
-          return (ver << 12) | d;
-        }
-
-        function createMatrix(text) {
-          const bytes = utf8Bytes(text);
-          let version = 1;
-          for (let v = 1; v <= 10; v++) {
-            const charCountBits = v <= 9 ? 8 : 16;
-            if (4 + charCountBits + bytes.length * 8 <= LEVEL_M[v][0] * 8) {
-              version = v; break;
-            }
-            if (v === 10) version = 10;
-          }
-
-          const [totalData, ecPerBlock, groups] = LEVEL_M[version];
-          const bits = [];
-          const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-
-          pushBits(0b0100, 4);
-          pushBits(bytes.length, version <= 9 ? 8 : 16);
-          for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
-
-          const maxBits = totalData * 8;
-          pushBits(0, Math.min(4, maxBits - bits.length));
-          while (bits.length % 8 !== 0) bits.push(0);
-
-          const dataCodewords = [];
-          for (let i = 0; i < bits.length; i += 8) {
-            let b = 0;
-            for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
-            dataCodewords.push(b);
-          }
-          const pads = [0xec, 0x11];
-          let pIdx = 0;
-          while (dataCodewords.length < totalData) dataCodewords.push(pads[pIdx++ % 2]);
-
-          const dataBlocks = [], ecBlocks = [];
-          let offset = 0;
-          for (const [count, len] of groups) {
-            for (let i = 0; i < count; i++) {
-              const blk = dataCodewords.slice(offset, offset + len);
-              offset += len;
-              dataBlocks.push(blk);
-              ecBlocks.push(rsEncode(blk, ecPerBlock));
-            }
-          }
-
-          const finalCodewords = [];
-          const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
-          for (let i = 0; i < maxDataLen; i++) for (const blk of dataBlocks) if (i < blk.length) finalCodewords.push(blk[i]);
-          for (let i = 0; i < ecPerBlock; i++) for (const ec of ecBlocks) finalCodewords.push(ec[i]);
-
-          const size = version * 4 + 17;
-          const mod = Array.from({ length: size }, () => new Int8Array(size));
-          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
-
-          const setFunc = (r, c, v) => {
-            if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = v ? 1 : 0; isFunc[r][c] = 1; }
+      function checkAutoplayAudioPill() {
+        const ctx = getAudioCtx();
+        const pill = document.getElementById('audio-unlock-pill');
+        if (!pill) return;
+        if (!ctx || ctx.state !== 'running') {
+          pill.classList.remove('hidden');
+          const unlock = () => {
+            const c = getAudioCtx();
+            if (c && c.state === 'suspended') c.resume().catch(() => {});
+            pill.classList.add('hidden');
           };
-
-          const drawFinder = (r0, c0) => {
-            for (let dr = -1; dr <= 7; dr++) {
-              for (let dc = -1; dc <= 7; dc++) {
-                const r = r0 + dr, c = c0 + dc;
-                if (r < 0 || r >= size || c < 0 || c >= size) continue;
-                const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
-                  (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-                setFunc(r, c, on);
-              }
-            }
-          };
-          drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
-
-          for (let i = 8; i < size - 8; i++) { setFunc(6, i, i % 2 === 0); setFunc(i, 6, i % 2 === 0); }
-
-          const pos = ALIGN_POS[version];
-          for (let i = 0; i < pos.length; i++) {
-            for (let j = 0; j < pos.length; j++) {
-              const r = pos[i], c = pos[j];
-              if (isFunc[r][c]) continue;
-              for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-                setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
-              }
-            }
-          }
-
-          setFunc(size - 8, 8, 1);
-          for (let i = 0; i < 9; i++) if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
-          for (let i = 0; i < 8; i++) { setFunc(8, size - 1 - i, 0); setFunc(size - 1 - i, 8, 0); }
-
-          if (version >= 7) {
-            const vBits = bchVersion(version);
-            for (let i = 0; i < 18; i++) {
-              const bit = (vBits >> i) & 1;
-              const a = Math.floor(i / 3), b = size - 11 + (i % 3);
-              setFunc(a, b, bit); setFunc(b, a, bit);
-            }
-          }
-
-          let bitIdx = 0;
-          const totalFinalBits = finalCodewords.length * 8;
-          for (let right = size - 1; right >= 1; right -= 2) {
-            if (right === 6) right = 5;
-            for (let vert = 0; vert < size; vert++) {
-              const upward = ((right + 1) & 2) === 0;
-              const r = upward ? size - 1 - vert : vert;
-              for (let j = 0; j < 2; j++) {
-                const c = right - j;
-                if (isFunc[r][c]) continue;
-                let bit = 0;
-                if (bitIdx < totalFinalBits) bit = (finalCodewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
-                bitIdx++;
-                mod[r][c] = bit;
-              }
-            }
-          }
-
-          for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-              if (!isFunc[r][c] && ((r + c) % 2 === 0)) mod[r][c] ^= 1;
-            }
-          }
-
-          const fmt = bchFormat((0b00 << 3) | 0);
-          for (let i = 0; i < 15; i++) {
-            const bit = (fmt >> i) & 1;
-            if (i < 6) mod[i][8] = bit;
-            else if (i < 8) mod[i + 1][8] = bit;
-            else mod[size - 15 + i][8] = bit;
-            if (i < 8) mod[8][size - 1 - i] = bit;
-          }
-          mod[8][7] = (fmt >> 8) & 1;
-          for (let i = 9; i < 15; i++) mod[8][14 - i] = (fmt >> i) & 1;
-
-          return mod;
+          window.addEventListener('pointerdown', unlock, { once: true });
         }
+      }
 
-        function drawToCanvas(canvas, text, quietModules = 4) {
-          const matrix = createMatrix(text);
-          const n = matrix.length;
-          const total = n + quietModules * 2;
-          const ctx = canvas.getContext('2d');
-          const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          const cell = w / total;
-          ctx.fillStyle = '#050811';
-          for (let r = 0; r < n; r++) {
-            for (let c = 0; c < n; c++) {
-              if (matrix[r][c]) {
-                ctx.fillRect(
-                  Math.floor((c + quietModules) * cell),
-                  Math.floor((r + quietModules) * cell),
-                  Math.ceil(cell),
-                  Math.ceil(cell)
-                );
-              }
-            }
+      function playSFX(type, arg) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+            return;
           }
-        }
-        return { drawToCanvas };
-      })();
+          const now = ctx.currentTime;
 
-      /* =====================================================================
-         4. URL RESOLUTION, HIDDEN OPERATOR MODAL (5-TAP OR ?admin=1) & PNG
-         ===================================================================== */
-      function getBaseBoothUrl() {
-        const saved = localStorage.getItem(STORAGE_BOOTH_URL);
-        if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
-        const origin = window.location.origin || '';
-        const path = window.location.pathname || '/';
-        if (/^https?:\/\//i.test(origin) && !/localhost|127\.0\.0\.1/i.test(origin)) {
-          return origin + path;
+          if (type === 'pop') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.09);
+          } else if (type === 'sparkle') {
+            [1046.5, 1318.5, 1568.0].forEach((freq, i) => {
+              const osc = ctx.createOscillator(), gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.045);
+              gain.gain.setValueAtTime(0.07, now + i * 0.045);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.16);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(now + i * 0.045); osc.stop(now + i * 0.045 + 0.17);
+            });
+          } else if (type === 'subdrop') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(120, now);
+            osc.frequency.exponentialRampToValueAtTime(34, now + 0.72);
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.76);
+          } else if (type === 'tick') {
+            const step = Number(arg) || 1;
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440 + step * 140, now);
+            osc.frequency.exponentialRampToValueAtTime(220 + step * 80, now + 0.09);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.11);
+          } else if (type === 'boom') {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(95, now);
+            osc.frequency.exponentialRampToValueAtTime(26, now + 0.6);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.66);
+
+            const bufSize = Math.floor(ctx.sampleRate * 0.32);
+            const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+            const nFilter = ctx.createBiquadFilter();
+            nFilter.type = 'lowpass';
+            nFilter.frequency.setValueAtTime(650, now);
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.16, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            noise.connect(nFilter).connect(nGain).connect(ctx.destination);
+            noise.start(now);
+          } else if (type === 'hudbeep') {
+            const pitch = 920 + (Number(arg) || 0) * 110;
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.055);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.07);
+          } else if (type === 'gatelock') {
+            const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+            const idx = Math.max(0, Math.min(4, (Number(arg) || 1) - 1));
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[idx], now);
+            osc.frequency.exponentialRampToValueAtTime(notes[idx] * 1.015, now + 0.18);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.24);
+          } else if (type === 'chord') {
+            [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((freq, i) => {
+              const osc = ctx.createOscillator(), gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.03);
+              gain.gain.setValueAtTime(0.08, now + i * 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.03 + 0.55);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(now + i * 0.03); osc.stop(now + i * 0.03 + 0.58);
+            });
+          }
+        } catch (e) {}
+      }
+
+      function startReactorAudio() {
+        if (!soundEnabled) return;
+        stopReactorAudio();
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(62, now);
+          osc1.frequency.exponentialRampToValueAtTime(340, now + 3.6);
+          osc2.frequency.setValueAtTime(124, now);
+          osc2.frequency.exponentialRampToValueAtTime(685, now + 3.6);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.Q.setValueAtTime(6, now);
+          filter.frequency.setValueAtTime(180, now);
+          filter.frequency.exponentialRampToValueAtTime(2600, now + 3.6);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.008, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 3.4);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain).connect(ctx.destination);
+          osc1.start(now);
+          osc2.start(now);
+          reactorNodes = { osc1, osc2, gain };
+        } catch (e) {}
+      }
+
+      function stopReactorAudio() {
+        if (reactorNodes) {
+          try {
+            reactorNodes.osc1.stop();
+            reactorNodes.osc2.stop();
+            reactorNodes.gain.disconnect();
+          } catch (e) {}
+          reactorNodes = null;
         }
+      }
+
+      /* 3. BOOTH URL, APK CONFIG & STANDARD QR ENGINE */
+      function getBoothBaseUrl() {
+        try {
+          const saved = localStorage.getItem(STORAGE_BOOTH_URL);
+          if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+        } catch (e) {}
+        try {
+          const loc = window.location;
+          if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:') &&
+              !/^(localhost|127\.0\.0\.1)$/i.test(loc.hostname) &&
+              !loc.href.includes('srcdoc') && !loc.href.startsWith('blob:')) {
+            return loc.origin + loc.pathname;
+          }
+        } catch (e) {}
         return DEFAULT_BOOTH_FALLBACK;
       }
 
-      function getTargetPlayUrl() {
+      function getQRTargetUrl() {
+        const base = getBoothBaseUrl();
         try {
-          const u = new URL(getBaseBoothUrl());
+          const u = new URL(base);
           u.searchParams.set('play', '1');
+          u.searchParams.set('v', 'arc1');
           return u.toString();
         } catch (e) {
-          return DEFAULT_BOOTH_FALLBACK + '?play=1';
+          return base + (base.includes('?') ? '&play=1&v=arc1' : '?play=1&v=arc1');
         }
       }
 
       function getActiveApkUrl() {
-        const saved = localStorage.getItem(STORAGE_APK_URL);
-        if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+        try {
+          const saved = localStorage.getItem(STORAGE_APK_URL);
+          if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+        } catch (e) {}
         return DEFAULT_APK_URL;
       }
 
-      function updateBoothQR() {
-        const canvas = document.getElementById('qr-canvas');
-        if (canvas) QRCodeGen.drawToCanvas(canvas, getTargetPlayUrl(), 4);
+      function drawQRToCanvas(canvas, text, quietModules) {
+        if (typeof window.qrcode !== 'function') return false;
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text, 'Byte');
+          qr.make();
+          const count = qr.getModuleCount();
+          const qz = quietModules || 4;
+          const total = count + qz * 2;
+          const ctx = canvas.getContext('2d');
+          const size = canvas.width;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, size, size);
+
+          const cell = Math.floor(size / total);
+          const offset = Math.floor((size - cell * count) / 2);
+          ctx.fillStyle = '#000000';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+              }
+            }
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
-      // 5 taps within 2 seconds on v0.9.49 badge
-      let tapTimestamps = [];
+      function renderQRCode() {
+        const target = getQRTargetUrl();
+        const canvas = document.getElementById('qr-canvas');
+        const img = document.getElementById('qr-fallback-img');
+        if (!canvas || !img) return;
+
+        if (drawQRToCanvas(canvas, target, 4)) {
+          canvas.classList.remove('hidden');
+          img.classList.add('hidden');
+        } else {
+          canvas.classList.add('hidden');
+          img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=520x520&margin=24&ecc=M&data=' + encodeURIComponent(target);
+          img.classList.remove('hidden');
+        }
+      }
+
+      /* Hidden 5-Tap Operator Panel */
+      let versionTapCount = 0;
+      let versionTapTimer = null;
+
       window.handleVersionTap = function () {
-        const now = Date.now();
-        tapTimestamps = tapTimestamps.filter((t) => now - t < 2000);
-        tapTimestamps.push(now);
-        if (tapTimestamps.length >= 5) {
-          tapTimestamps = [];
+        versionTapCount++;
+        if (versionTapTimer) clearTimeout(versionTapTimer);
+        versionTapTimer = setTimeout(() => { versionTapCount = 0; }, 2000);
+        if (versionTapCount >= 5) {
+          versionTapCount = 0;
           openOperatorModal();
         }
       };
 
       function openOperatorModal() {
-        document.getElementById('input-booth-url').value = localStorage.getItem(STORAGE_BOOTH_URL) || '';
-        document.getElementById('input-apk-url').value = localStorage.getItem(STORAGE_APK_URL) || '';
-        const m = document.getElementById('operator-modal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-        playSFX('pop');
+        const modal = document.getElementById('operator-modal');
+        if (!modal) return;
+        try {
+          document.getElementById('input-booth-url').value = localStorage.getItem(STORAGE_BOOTH_URL) || '';
+          document.getElementById('input-apk-url').value = localStorage.getItem(STORAGE_APK_URL) || '';
+        } catch (e) {}
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
       }
-
       window.closeOperatorModal = function () {
-        const m = document.getElementById('operator-modal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+        const modal = document.getElementById('operator-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       };
-
       window.saveBoothSettings = function () {
-        const bUrl = document.getElementById('input-booth-url').value.trim();
-        const aUrl = document.getElementById('input-apk-url').value.trim();
-        if (bUrl) localStorage.setItem(STORAGE_BOOTH_URL, bUrl); else localStorage.removeItem(STORAGE_BOOTH_URL);
-        if (aUrl) localStorage.setItem(STORAGE_APK_URL, aUrl); else localStorage.removeItem(STORAGE_APK_URL);
-        updateBoothQR();
+        const bVal = document.getElementById('input-booth-url').value.trim();
+        const aVal = document.getElementById('input-apk-url').value.trim();
+        try {
+          if (bVal) localStorage.setItem(STORAGE_BOOTH_URL, bVal); else localStorage.removeItem(STORAGE_BOOTH_URL);
+          if (aVal) localStorage.setItem(STORAGE_APK_URL, aVal); else localStorage.removeItem(STORAGE_APK_URL);
+        } catch (e) {}
+        renderQRCode();
+        syncApkLink();
         window.closeOperatorModal();
-        showToast('운영자 설정이 저장되고 QR이 갱신되었습니다.');
-        playSFX('sparkle');
+        showToast('설정이 저장되었고 QR 코드가 갱신되었습니다.');
       };
-
       window.resetBoothSettings = function () {
-        localStorage.removeItem(STORAGE_BOOTH_URL);
-        localStorage.removeItem(STORAGE_APK_URL);
+        try {
+          localStorage.removeItem(STORAGE_BOOTH_URL);
+          localStorage.removeItem(STORAGE_APK_URL);
+        } catch (e) {}
         document.getElementById('input-booth-url').value = '';
         document.getElementById('input-apk-url').value = '';
-        updateBoothQR();
-        showToast('기본 설정으로 초기화되었습니다.');
+        renderQRCode();
+        syncApkLink();
+        showToast('기본값으로 초기화되었습니다.');
       };
-
-      window.downloadStandeePNG = function () {
-        const targetUrl = getTargetPlayUrl();
-        const out = document.createElement('canvas');
-        out.width = 1200; out.height = 1420;
-        const ctx = out.getContext('2d');
-
-        ctx.fillStyle = '#050811';
-        ctx.fillRect(0, 0, 1200, 1420);
-
-        const grad = ctx.createLinearGradient(0, 0, 1200, 0);
-        grad.addColorStop(0, '#00f0ff');
-        grad.addColorStop(0.5, '#8b5cf6');
-        grad.addColorStop(1, '#ec4899');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1200, 20);
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(140, 100, 920, 920);
-
-        const qrTemp = document.createElement('canvas');
-        qrTemp.width = 860; qrTemp.height = 860;
-        QRCodeGen.drawToCanvas(qrTemp, targetUrl, 4);
-        ctx.drawImage(qrTemp, 170, 130);
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 64px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('CODEWILL v0.9.49', 600, 1140);
-
-        ctx.fillStyle = '#00f0ff';
-        ctx.font = 'bold 34px monospace';
-        ctx.fillText('CODE IMAGINATION INTO REALITY', 600, 1215);
-
-        ctx.fillStyle = '#94A3B8';
-        ctx.font = '26px sans-serif';
-        ctx.fillText('당신의 상상을 현실로 만드는 코딩을 배우세요', 600, 1275);
-
-        ctx.fillStyle = '#64748B';
-        ctx.font = '22px monospace';
-        ctx.fillText(targetUrl.length > 56 ? targetUrl.slice(0, 56) + '...' : targetUrl, 600, 1345);
-
-        const link = document.createElement('a');
-        link.download = 'CODEWILL-v0.9.49-Booth-QR.png';
-        link.href = out.toDataURL('image/png');
-        link.click();
-        showToast('인쇄용 QR PNG(1200×1420)가 저장되었습니다.');
-        playSFX('sparkle');
-      };
-
       window.toggleFullscreen = function () {
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => showToast('전체화면 모드가 제한되었습니다.'));
+          document.documentElement.requestFullscreen().catch(() => showToast('전체화면 전환이 지원되지 않습니다.'));
         } else {
           document.exitFullscreen().catch(() => {});
         }
       };
+      window.downloadStandeePNG = function () {
+        const out = document.createElement('canvas');
+        out.width = 1200; out.height = 1420;
+        const ctx = out.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 1200, 1420);
+        grad.addColorStop(0, '#050811'); grad.addColorStop(1, '#0F172A');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 1200, 1420);
 
-      /* =====================================================================
-         5. STAGE 0 AURORA CANVAS & STAGE 4 SUBTLE PARTICLE CANVAS
-         ===================================================================== */
+        ctx.fillStyle = '#00F0FF';
+        ctx.font = 'bold 34px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CODEWILL v0.9.49 · EXHIBITION SHOWCASE', 600, 110);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 92px Inter, sans-serif';
+        ctx.fillText('CODEWILL', 600, 215);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 28px "JetBrains Mono", monospace';
+        ctx.fillText('CODE IMAGINATION INTO REALITY', 600, 275);
+
+        const qrC = document.createElement('canvas');
+        qrC.width = 760; qrC.height = 760;
+        if (!drawQRToCanvas(qrC, getQRTargetUrl(), 4)) {
+          showToast('QR 라이브러리 로드 중입니다. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(200, 340, 800, 800);
+        ctx.drawImage(qrC, 220, 360, 760, 760);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 40px Inter, sans-serif';
+        ctx.fillText('카메라로 스캔하여 즉시 체험하세요', 600, 1245);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = '600 26px Inter, sans-serif';
+        ctx.fillText('11개 언어 Learning VM · 429 문제은행 · GATE 5중 보안', 600, 1305);
+
+        const a = document.createElement('a');
+        a.download = 'CODEWILL-v0.9.49-Booth-QR.png';
+        a.href = out.toDataURL('image/png');
+        a.click();
+        showToast('고해상도 인쇄용 QR PNG(1200×1420)가 저장되었습니다.');
+      };
+
+      /* 4. STAGE 0 AURORA CANVAS */
       function startStage0Aurora() {
         stopRAF('stage0');
         const canvas = document.getElementById('stage0-aurora-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        let t = 0;
-
-        const resize = () => {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-        };
-        resize();
-
-        const blobs = [
-          { x: 0.25, y: 0.3, r: 340, color: 'rgba(0, 240, 255, 0.16)', sp: 0.008 },
-          { x: 0.78, y: 0.65, r: 380, color: 'rgba(139, 92, 246, 0.16)', sp: 0.006 },
-          { x: 0.55, y: 0.2, r: 290, color: 'rgba(236, 72, 153, 0.13)', sp: 0.01 }
+        const orbs = [
+          { x: 0.2, y: 0.3, r: 280, c: 'rgba(0,240,255,0.16)' },
+          { x: 0.8, y: 0.25, r: 320, c: 'rgba(139,92,246,0.16)' },
+          { x: 0.5, y: 0.8, r: 300, c: 'rgba(236,72,153,0.13)' }
         ];
-
-        const draw = () => {
-          t += 1;
-          const w = canvas.width, h = canvas.height;
+        let t = 0;
+        function draw() {
+          const w = canvas.width = canvas.offsetWidth || window.innerWidth;
+          const h = canvas.height = canvas.offsetHeight || window.innerHeight;
           ctx.clearRect(0, 0, w, h);
-          ctx.globalCompositeOperation = 'lighter';
-          blobs.forEach((b, i) => {
-            const bx = w * b.x + Math.sin(t * b.sp + i * 2) * 80;
-            const by = h * b.y + Math.cos(t * b.sp * 1.2 + i) * 60;
-            const g = ctx.createRadialGradient(bx, by, 10, bx, by, b.r);
-            g.addColorStop(0, b.color);
-            g.addColorStop(1, 'rgba(5, 8, 17, 0)');
+          t += 0.01;
+          orbs.forEach((o, i) => {
+            const cx = (o.x + Math.sin(t + i * 2) * 0.12) * w;
+            const cy = (o.y + Math.cos(t * 0.8 + i) * 0.1) * h;
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, o.r);
+            g.addColorStop(0, o.c);
+            g.addColorStop(1, 'rgba(5,8,17,0)');
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+            ctx.arc(cx, cy, o.r, 0, Math.PI * 2);
             ctx.fill();
           });
-          ctx.globalCompositeOperation = 'source-over';
           activeRAFs.stage0 = requestAnimationFrame(draw);
-        };
+        }
         draw();
       }
+
+      /* 5. STAGE 1: 3-SECOND KINETIC HOOK */
+      function startStage1() {
+        stopRAF('stage1');
+        const canvas = document.getElementById('stage1-warp-canvas');
+        const ctx = canvas.getContext('2d');
+        const stars = Array.from({ length: 140 }, () => ({
+          x: (Math.random() - 0.5) * 1600,
+          y: (Math.random() - 0.5) * 1000,
+          z: Math.random() * 900 + 80
+        }));
+
+        function drawWarp() {
+          const w = canvas.width = canvas.offsetWidth || window.innerWidth;
+          const h = canvas.height = canvas.offsetHeight || window.innerHeight;
+          ctx.fillStyle = 'rgba(5,8,17,0.28)';
+          ctx.fillRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2;
+          for (const s of stars) {
+            s.z -= 20;
+            if (s.z <= 10) {
+              s.x = (Math.random() - 0.5) * 1600;
+              s.y = (Math.random() - 0.5) * 1000;
+              s.z = 900;
+            }
+            const sx = cx + (s.x / s.z) * 420;
+            const sy = cy + (s.y / s.z) * 420;
+            const px = cx + (s.x / (s.z + 28)) * 420;
+            const py = cy + (s.y / (s.z + 28)) * 420;
+            ctx.strokeStyle = s.z < 300 ? '#00f0ff' : '#8b5cf6';
+            ctx.lineWidth = Math.max(1, (1 - s.z / 900) * 3);
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
+          }
+          activeRAFs.stage1 = requestAnimationFrame(drawWarp);
+        }
+        drawWarp();
+
+        const el = document.getElementById('hook-countdown');
+        function setNum(n) {
+          if (!el) return;
+          el.classList.remove('glitch-pop');
+          void el.offsetWidth;
+          el.textContent = String(n);
+          el.classList.add('glitch-pop');
+        }
+        setNum(3); playSFX('subdrop'); playSFX('tick', 1);
+        registerTimeout(() => { setNum(2); playSFX('tick', 2); }, 950);
+        registerTimeout(() => { setNum(1); playSFX('tick', 3); }, 1900);
+        registerTimeout(() => { playSFX('boom'); window.goToStage(2); }, 2900);
+      }
+
+      /* 6. STAGE 2: A·B INTERACTIVE REELS (5 SCENES) */
+      const REELS_SCENES = [
+        {
+          badge: 'SCENE 01 · CUSTOM TRACK',
+          title: '비전공자·전공자 맞춤 설명',
+          dialogue: [
+            { who: 'A', name: '비전공자 A', text: '코딩 처음인데 용어가 너무 어렵지 않을까요?' },
+            { who: 'B', name: 'CODEWILL B', text: '일상 비유로 쉽게 시작하고, 전공자는 CS 심화·메모리 구조까지 바로 깊게 배워요!' }
+          ],
+          mockup: `<div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30"><div class="font-bold text-cyan-300">입문 트랙</div><div class="text-slate-300 mt-1">변수 = 이름표 붙은 상자</div></div>
+            <div class="p-2.5 rounded-xl bg-violet-500/15 border border-violet-400/30"><div class="font-bold text-violet-300">전공 심화</div><div class="text-slate-300 mt-1">스택/힙 포인터 &amp; AST 분석</div></div>
+          </div>`
+        },
+        {
+          badge: 'SCENE 02 · OFFLINE LEARNING VM',
+          title: '앱 내 Learning VM 즉시 컴파일',
+          dialogue: [
+            { who: 'A', name: '입문자 A', text: '노트북 설치나 와이파이 없이 폰에서 바로 실행되나요?' },
+            { who: 'B', name: 'CODEWILL B', text: '네! 11개 언어 오프라인 Learning VM이 내장돼 지하철·비행기에서도 0.02초 만에 실행됩니다.' }
+          ],
+          mockup: `<div class="font-mono-code text-[11px] space-y-1.5">
+            <div class="text-slate-400"># Python / C++ / Rust / Go 등 11개 언어</div>
+            <div class="text-cyan-300">print("Hello, CODEWILL VM!")</div>
+            <div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">▶ Hello, CODEWILL VM! (18ms · Offline)</div>
+          </div>`
+        },
+        {
+          badge: 'SCENE 03 · 429 QUESTION BANK',
+          title: '429 문제은행 · 실전 모의고사',
+          dialogue: [
+            { who: 'A', name: '취준생 A', text: '자격증이나 코딩테스트 대비도 앱 하나로 될까요?' },
+            { who: 'B', name: 'CODEWILL B', text: '429개 엄선 문제은행과 타이머 모의고사, 오답노트 자동 해설까지 한 번에 끝내세요!' }
+          ],
+          mockup: `<div class="space-y-2 text-[11px]">
+            <div class="flex justify-between font-mono-code"><span class="text-amber-300 font-bold">MOCK EXAM #12</span><span class="text-emerald-300">정답률 94%</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full w-[88%] bg-gradient-to-r from-cyan-400 to-emerald-400"></div></div>
+            <div class="text-slate-400">누적 429문제 · 즉각 오프라인 해설 제공</div>
+          </div>`
+        },
+        {
+          badge: 'SCENE 04 · ALGO MINI-GAMES',
+          title: '재미있는 알고리즘 미니게임',
+          dialogue: [
+            { who: 'A', name: '학습자 A', text: '책만 보면 금방 졸리고 지루해지는데...' },
+            { who: 'B', name: 'CODEWILL B', text: '정렬 퍼즐·스택 디펜스·이진탐색 레이스 미니게임으로 놀면서 알고리즘을 체득하세요!' }
+          ],
+          mockup: `<div class="flex items-end justify-center gap-1.5 h-16 px-3 pt-2 bg-slate-900 rounded-xl border border-slate-800">
+            <div class="w-5 h-5 rounded-t bg-violet-500"></div>
+            <div class="w-5 h-8 rounded-t bg-cyan-400"></div>
+            <div class="w-5 h-12 rounded-t bg-emerald-400 shadow-[0_0_12px_#10b981]"></div>
+            <div class="w-5 h-10 rounded-t bg-fuchsia-400"></div>
+            <div class="w-5 h-14 rounded-t bg-cyan-300"></div>
+          </div>`
+        },
+        {
+          badge: 'SCENE 05 · ALL AGES LEARNING',
+          title: '아이부터 성인까지 단계별 성장',
+          dialogue: [
+            { who: 'A', name: '학부모 A', text: '초등학생 아이랑 직장인 부모가 같이 써도 괜찮을까요?' },
+            { who: 'B', name: 'CODEWILL B', text: '블록 논리·기초 문법부터 33개 실전 프로젝트까지 연령과 수준에 딱 맞춰 성장합니다!' }
+          ],
+          mockup: `<div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30"><div class="font-bold text-amber-300">초·중등</div><div class="text-slate-300">논리/게임</div></div>
+            <div class="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30"><div class="font-bold text-cyan-300">고등/대학생</div><div class="text-slate-300">전공/알고리즘</div></div>
+            <div class="p-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30"><div class="font-bold text-emerald-300">성인/실무</div><div class="text-slate-300">33 프로젝트</div></div>
+          </div>`
+        }
+      ];
+
+      let reelsIndex = 0;
+      let reelsPaused = false;
+
+      function renderReelsScene(idx) {
+        clearAllTimers();
+        reelsIndex = idx;
+        const sc = REELS_SCENES[idx];
+        document.getElementById('reels-scene-counter').textContent = `SCENE ${idx + 1} / ${REELS_SCENES.length}`;
+        document.getElementById('reels-badge').textContent = sc.badge;
+        document.getElementById('reels-title').textContent = sc.title;
+
+        const bars = document.getElementById('reels-progress-bars');
+        bars.innerHTML = REELS_SCENES.map((_, i) => `
+          <div class="h-1 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full ${i < idx ? 'w-full bg-cyan-400' : i === idx ? 'w-full bg-gradient-to-r from-cyan-400 to-fuchsia-400' : 'w-0'}"></div>
+          </div>
+        `).join('');
+
+        const dlg = document.getElementById('reels-dialogue');
+        dlg.innerHTML = '';
+        sc.dialogue.forEach((line, i) => {
+          registerTimeout(() => {
+            playSFX('pop');
+            const isA = line.who === 'A';
+            const div = document.createElement('div');
+            div.className = `bubble-in flex flex-col ${isA ? 'items-start' : 'items-end'}`;
+            div.innerHTML = `
+              <span class="text-[10px] font-bold ${isA ? 'text-slate-400 ml-1' : 'text-cyan-300 mr-1'} mb-1">${line.name}</span>
+              <div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${isA ? 'bg-slate-800/90 text-slate-100 rounded-tl-sm' : 'bg-gradient-to-r from-cyan-500/25 to-violet-500/25 border border-cyan-400/35 text-white rounded-tr-sm'}">
+                ${line.text}
+              </div>`;
+            dlg.appendChild(div);
+          }, i === 0 ? 180 : 1200);
+        });
+
+        const mock = document.getElementById('reels-mockup');
+        mock.innerHTML = sc.mockup;
+        registerTimeout(() => playSFX('sparkle'), 2200);
+
+        if (!reelsPaused) {
+          registerTimeout(() => {
+            if (reelsPaused) return;
+            if (reelsIndex < REELS_SCENES.length - 1) renderReelsScene(reelsIndex + 1);
+            else window.goToStage(3);
+          }, 4200);
+        }
+      }
+
+      window.reelsPrev = function () {
+        if (reelsIndex > 0) renderReelsScene(reelsIndex - 1);
+      };
+      window.reelsNext = function () {
+        if (reelsIndex < REELS_SCENES.length - 1) renderReelsScene(reelsIndex + 1);
+        else window.goToStage(3);
+      };
+      window.reelsTogglePause = function () {
+        reelsPaused = !reelsPaused;
+        const btn = document.getElementById('btn-reels-pause');
+        if (btn) btn.textContent = reelsPaused ? '▶ 계속재생' : '⏸ 일시정지';
+        if (!reelsPaused) renderReelsScene(reelsIndex);
+        else clearAllTimers();
+      };
+
+      /* 7. STAGE 3: ARC REACTOR CHARGING × TACTICAL HUD SCOPE -> GATE 5-LAYER SECURITY */
+      const GATES = [
+        { id: 1, title: 'GATE 1 · Input AST Sanitizer', desc: '악성 구문·위험 시스템 호출 사전 차단' },
+        { id: 2, title: 'GATE 2 · Isolated Bytecode VM', desc: '독립 가상 메모리 내 안전 바이트코드 실행' },
+        { id: 3, title: 'GATE 3 · CPU / RAM Quota Guard', desc: '무한 루프·메모리 초과 0.1초 강제 차단' },
+        { id: 4, title: 'GATE 4 · Zero-Leak Offline Sandbox', desc: '네트워크·파일시스템 완전 격리 실행' },
+        { id: 5, title: 'GATE 5 · Cryptographic Integrity', desc: '오프라인 엔진 무결성 서명 검증 완료' }
+      ];
+
+      function startStage3() {
+        stopRAF('stage3');
+        const phaseA = document.getElementById('stage3-phase-a');
+        const phaseB = document.getElementById('stage3-phase-b');
+        const stage3El = document.getElementById('stage-3');
+        const pctEl = document.getElementById('reactor-pct-text');
+        const barEl = document.getElementById('reactor-charge-bar');
+        const statusEl = document.getElementById('reactor-status-text');
+
+        phaseA.classList.remove('hidden');
+        phaseB.classList.add('hidden');
+        phaseB.classList.remove('flex');
+        if (pctEl) pctEl.textContent = '0%';
+        if (barEl) barEl.style.width = '0%';
+        if (statusEl) statusEl.textContent = 'TARGET LOCKING...';
+
+        for (let i = 1; i <= 5; i++) {
+          const r = document.getElementById('gate-ring-' + i);
+          if (r) r.classList.remove('verified', 'locked');
+        }
+        document.getElementById('gate-core-label').textContent = 'SCANNING';
+        document.getElementById('gate-status-badge').textContent = 'SCANNING';
+        document.getElementById('gate-status-badge').className = 'font-mono-code text-[11px] px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+
+        const gateList = document.getElementById('gate-list');
+        gateList.innerHTML = GATES.map(g => `
+          <div id="gate-item-${g.id}" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 transition-all duration-300">
+            <div>
+              <div class="font-mono-code text-xs font-bold text-slate-200">${g.title}</div>
+              <div class="text-[11px] text-slate-400">${g.desc}</div>
+            </div>
+            <span id="gate-pill-${g.id}" class="font-mono-code text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">WAIT</span>
+          </div>
+        `).join('');
+
+        const canvas = document.getElementById('reactor-canvas');
+        const ctx = canvas.getContext('2d');
+        const intakeParticles = Array.from({ length: 130 }, () => ({
+          angle: Math.random() * Math.PI * 2,
+          dist: 0.4 + Math.random() * 0.9,
+          speed: 0.008 + Math.random() * 0.016,
+          size: 1.2 + Math.random() * 2.4,
+          color: Math.random() < 0.7 ? '#00f0ff' : '#8b5cf6'
+        }));
+
+        const startTime = performance.now();
+        const CHARGE_MS = 3700;
+        let phase = 'charging';
+        let shockR = 0;
+        let flashAlpha = 0;
+        let rotA = 0;
+        let rotB = 0;
+
+        startReactorAudio();
+        [350, 1050, 1750, 2450, 3100].forEach((ms, idx) => {
+          registerTimeout(() => playSFX('hudbeep', idx), ms);
+        });
+
+        function drawReactor(now) {
+          const w = canvas.width = canvas.offsetWidth || window.innerWidth;
+          const h = canvas.height = canvas.offsetHeight || window.innerHeight;
+          const cx = w / 2, cy = h / 2;
+          const baseR = Math.min(w, h) * 0.31;
+
+          ctx.fillStyle = 'rgba(5, 8, 17, 0.34)';
+          ctx.fillRect(0, 0, w, h);
+
+          const progress = phase === 'charging'
+            ? Math.min(1, (now - startTime) / CHARGE_MS)
+            : 1;
+
+          if (phase === 'charging') {
+            const pct = Math.round(progress * 100);
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+            if (statusEl) {
+              if (pct < 40) statusEl.textContent = 'SCOPE ACQUIRING TARGET...';
+              else if (pct < 82) statusEl.textContent = 'ARC REACTOR CHARGING...';
+              else statusEl.textContent = 'OVERDRIVE · LOCKED ON!';
+            }
+          }
+
+          const spinSpeed = phase === 'charging' ? (0.008 + progress * 0.065) : 0.008;
+          rotA += spinSpeed;
+          rotB -= spinSpeed * 0.75;
+
+          // 1. Tactical HUD Grid
+          ctx.save();
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.045)';
+          ctx.lineWidth = 1;
+          const gridStep = 48;
+          for (let gx = cx % gridStep; gx < w; gx += gridStep) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+          }
+          for (let gy = cy % gridStep; gy < h; gy += gridStep) {
+            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+          }
+          ctx.restore();
+
+          // 2. Energy Absorption Particles
+          for (const p of intakeParticles) {
+            p.dist -= p.speed * (phase === 'charging' ? (0.6 + progress * 2.2) : 0.35);
+            p.angle += 0.012;
+            if (p.dist < 0.06) {
+              p.dist = 0.85 + Math.random() * 0.55;
+              p.angle = Math.random() * Math.PI * 2;
+            }
+            const r = p.dist * Math.max(w, h) * 0.65;
+            const px = cx + Math.cos(p.angle) * r;
+            const py = cy + Math.sin(p.angle) * r;
+            const prevR = r + (phase === 'charging' ? 14 + progress * 22 : 6);
+            const tx = cx + Math.cos(p.angle) * prevR;
+            const ty = cy + Math.sin(p.angle) * prevR;
+
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = phase === 'charging' ? (0.25 + progress * 0.55) : 0.16;
+            ctx.lineWidth = p.size;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // 3. Tactical Sniper Scope Ring & 72 Degree Ticks
+          const scopeAlpha = phase === 'charging' ? 0.65 : 0.18;
+          const outerR = baseR * (1.28 - progress * 0.12);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rotB * 0.4);
+          ctx.strokeStyle = `rgba(0, 240, 255, ${scopeAlpha * 0.55})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < 72; i++) {
+            const ang = (i / 72) * Math.PI * 2;
+            const major = i % 6 === 0;
+            const len = major ? 13 : 6;
+            ctx.strokeStyle = major
+              ? `rgba(0, 240, 255, ${scopeAlpha})`
+              : `rgba(148, 163, 184, ${scopeAlpha * 0.45})`;
+            ctx.lineWidth = major ? 2 : 1;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (outerR - len), Math.sin(ang) * (outerR - len));
+            ctx.lineTo(Math.cos(ang) * outerR, Math.sin(ang) * outerR);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Sniper Crosshairs & Sliding Corner Target Brackets
+          ctx.save();
+          ctx.strokeStyle = `rgba(0, 240, 255, ${scopeAlpha * 0.4})`;
+          ctx.lineWidth = 1;
+          const gap = baseR * 0.52;
+          const lineEnd = outerR + 36;
+          ctx.beginPath();
+          ctx.moveTo(cx - lineEnd, cy); ctx.lineTo(cx - gap, cy);
+          ctx.moveTo(cx + gap, cy); ctx.lineTo(cx + lineEnd, cy);
+          ctx.moveTo(cx, cy - lineEnd); ctx.lineTo(cx, cy - gap);
+          ctx.moveTo(cx, cy + gap); ctx.lineTo(cx, cy + lineEnd);
+          ctx.stroke();
+
+          const lockSpread = baseR * (1.35 - progress * 0.42);
+          const bLen = 22;
+          ctx.strokeStyle = progress > 0.85 ? '#ec4899' : '#00f0ff';
+          ctx.lineWidth = 2.6;
+          ctx.globalAlpha = phase === 'charging' ? 0.9 : 0.22;
+          [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => {
+            const bx = cx + sx * lockSpread;
+            const by = cy + sy * lockSpread;
+            ctx.beginPath();
+            ctx.moveTo(bx - sx * bLen, by);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx, by - sy * bLen);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // 4. Arc Reactor 11 Coils (Representing 11 Languages)
+          const coilCount = 11;
+          const litCoils = Math.floor(progress * coilCount);
+          const coilR = baseR * 0.72;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rotA * 0.55);
+          for (let i = 0; i < coilCount; i++) {
+            const a0 = (i / coilCount) * Math.PI * 2 + 0.06;
+            const a1 = ((i + 1) / coilCount) * Math.PI * 2 - 0.06;
+            const isLit = i <= litCoils;
+            ctx.beginPath();
+            ctx.arc(0, 0, coilR, a0, a1);
+            ctx.arc(0, 0, coilR * 0.74, a1, a0, true);
+            ctx.closePath();
+
+            if (isLit) {
+              ctx.fillStyle = phase === 'charging'
+                ? (progress > 0.85 ? 'rgba(224, 242, 254, 0.92)' : 'rgba(0, 240, 255, 0.72)')
+                : 'rgba(16, 185, 129, 0.22)';
+              ctx.shadowBlur = phase === 'charging' ? 18 : 6;
+              ctx.shadowColor = '#00f0ff';
+            } else {
+              ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+              ctx.shadowBlur = 0;
+            }
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+
+          ctx.rotate(-rotA * 1.4);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = phase === 'charging' ? 'rgba(139, 92, 246, 0.85)' : 'rgba(0, 240, 255, 0.2)';
+          for (let s = 0; s < 3; s++) {
+            const sa = (s / 3) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, baseR * 0.94, sa, sa + 1.25);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 5. Inner Glowing Plasma Reactor Heart
+          const corePulse = Math.sin(now * 0.015) * 4 * progress;
+          const coreR = baseR * (0.24 + progress * 0.14) + corePulse;
+          const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.9);
+          coreGrad.addColorStop(0, phase === 'charging' ? 'rgba(255, 255, 255, 0.95)' : 'rgba(0, 240, 255, 0.25)');
+          coreGrad.addColorStop(0.35, phase === 'charging' ? 'rgba(0, 240, 255, 0.75)' : 'rgba(139, 92, 246, 0.14)');
+          coreGrad.addColorStop(1, 'rgba(5, 8, 17, 0)');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 6. High-Voltage Electric Arcs
+          if (phase === 'charging' && progress > 0.25 && Math.random() < 0.25 + progress * 0.45) {
+            const ang = Math.random() * Math.PI * 2;
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.6;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00f0ff';
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * coreR * 0.4, cy + Math.sin(ang) * coreR * 0.4);
+            for (let k = 1; k <= 5; k++) {
+              const frac = k / 5;
+              const jitter = (Math.random() - 0.5) * 26;
+              ctx.lineTo(
+                cx + Math.cos(ang) * (coilR * frac) + jitter,
+                cy + Math.sin(ang) * (coilR * frac) + jitter
+              );
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+
+          // 7. Ignition Supernova Shockwave & Flash
+          if (shockR > 0 && shockR < Math.max(w, h) * 1.1) {
+            shockR += 32;
+            const alpha = Math.max(0, 1 - shockR / (Math.max(w, h) * 1.1));
+            ctx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(236, 72, 153, ${alpha * 0.7})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, Math.max(1, shockR - 18), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          if (flashAlpha > 0.01) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${flashAlpha})`;
+            ctx.fillRect(0, 0, w, h);
+            flashAlpha *= 0.86;
+          }
+
+          activeRAFs.stage3 = requestAnimationFrame(drawReactor);
+        }
+        activeRAFs.stage3 = requestAnimationFrame(drawReactor);
+
+        // Ignition Climax -> GATE 5-Layer Holographic Security Sequence
+        registerTimeout(() => {
+          stopReactorAudio();
+          playSFX('boom');
+          phase = 'idle';
+          shockR = 14;
+          flashAlpha = 0.65;
+          stage3El.classList.add('shake-impact');
+          registerTimeout(() => stage3El.classList.remove('shake-impact'), 480);
+
+          phaseA.classList.add('hidden');
+          phaseB.classList.remove('hidden');
+          phaseB.classList.add('flex');
+
+          GATES.forEach((g, idx) => {
+            registerTimeout(() => {
+              playSFX('gatelock', g.id);
+              const ring = document.getElementById('gate-ring-' + g.id);
+              const item = document.getElementById('gate-item-' + g.id);
+              const pill = document.getElementById('gate-pill-' + g.id);
+              if (ring) ring.classList.add('verified');
+              if (item) item.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/40 transition-all duration-300';
+              if (pill) {
+                pill.textContent = 'VERIFIED';
+                pill.className = 'font-mono-code text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300';
+              }
+            }, 350 + idx * 420);
+          });
+
+          registerTimeout(() => {
+            playSFX('chord');
+            for (let i = 1; i <= 5; i++) {
+              const r = document.getElementById('gate-ring-' + i);
+              const p = document.getElementById('gate-pill-' + i);
+              if (r) { r.classList.remove('verified'); r.classList.add('locked'); }
+              if (p) { p.textContent = 'LOCKED'; p.className = 'font-mono-code text-[10px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300'; }
+            }
+            document.getElementById('gate-core-label').textContent = 'LOCKED';
+            const badge = document.getElementById('gate-status-badge');
+            badge.textContent = 'ALL 5 GATES LOCKED';
+            badge.className = 'font-mono-code text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          }, 2700);
+
+          registerTimeout(() => window.goToStage(4), 4600);
+        }, CHARGE_MS + 100);
+      }
+
+      /* 8. STAGE 4: CATALOG DATA & INTERACTIVE MODULES */
+      const VM_LANGUAGES = [
+        { id: 'py', name: 'Python', file: 'main.py', code: 'langs = ["Python", "Rust", "Go", "Kotlin"]\nfor i, l in enumerate(langs, 1):\n    print(f"[{i}] {l} Ready in CODEWILL VM")', out: '[1] Python Ready in CODEWILL VM\n[2] Rust Ready in CODEWILL VM\n[3] Go Ready in CODEWILL VM\n[4] Kotlin Ready in CODEWILL VM\n\n✓ GATE 5-Layer Sandbox · 14ms' },
+        { id: 'js', name: 'JavaScript', file: 'app.js', code: 'const msg = "CODE IMAGINATION INTO REALITY";\nconsole.log("🚀 " + msg);\nconsole.log("11 Languages Sum:", [1,2,3,4,5].reduce((a,b)=>a+b,0));', out: null },
+        { id: 'ts', name: 'TypeScript', file: 'index.ts', code: 'interface Engine { name: string; version: string; }\nconst cw: Engine = { name: "CODEWILL", version: "0.9.49" };\nconsole.log(`${cw.name} v${cw.version} Compiled!`);', out: 'CODEWILL v0.9.49 Compiled!\n\n✓ Type Check Passed · 19ms' },
+        { id: 'java', name: 'Java', file: 'Main.java', code: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("CODEWILL Java Learning VM!");\n  }\n}', out: 'CODEWILL Java Learning VM!\n\n✓ JVM Bytecode Sandbox · 28ms' },
+        { id: 'c', name: 'C', file: 'main.c', code: '#include <stdio.h>\nint main() {\n  printf("Memory Safe C Sandbox\\n");\n  return 0;\n}', out: 'Memory Safe C Sandbox\n\n✓ GATE Memory Guard · 9ms' },
+        { id: 'cpp', name: 'C++', file: 'main.cpp', code: '#include <iostream>\nint main() {\n  std::cout << "C++20 Offline Engine Ready!\\n";\n}', out: 'C++20 Offline Engine Ready!\n\n✓ Native VM Compiled · 16ms' },
+        { id: 'go', name: 'Go', file: 'main.go', code: 'package main\nimport "fmt"\nfunc main() {\n  fmt.Println("Go Goroutine Sandbox Active!")\n}', out: 'Go Goroutine Sandbox Active!\n\n✓ Go Runtime · 12ms' },
+        { id: 'rust', name: 'Rust', file: 'main.rs', code: 'fn main() {\n  println!("Zero-Cost Abstraction in Rust!");\n}', out: 'Zero-Cost Abstraction in Rust!\n\n✓ Borrow Checker OK · 21ms' },
+        { id: 'dart', name: 'Dart', file: 'main.dart', code: 'void main() {\n  print("Flutter & Dart Powered CODEWILL!");\n}', out: 'Flutter & Dart Powered CODEWILL!\n\n✓ Dart VM · 15ms' },
+        { id: 'kotlin', name: 'Kotlin', file: 'Main.kt', code: 'fun main() {\n  println("Android arm64-v8a Ready!")\n}', out: 'Android arm64-v8a Ready!\n\n✓ Kotlin Compiler · 23ms' },
+        { id: 'sql', name: 'SQL', file: 'query.sql', code: 'SELECT name, count FROM modules\nWHERE offline = 1 ORDER BY count DESC;', out: '+------------------+-------+\n| name             | count |\n+------------------+-------+\n| Question Bank    |   429 |\n| Offline AI Q&A   |   349 |\n| Real Projects    |    33 |\n+------------------+-------+\n✓ 3 rows · 6ms' }
+      ];
+
+      let currentVmLang = VM_LANGUAGES[0];
+
+      function initVM() {
+        const tabs = document.getElementById('vm-lang-tabs');
+        tabs.innerHTML = VM_LANGUAGES.map(l => `
+          <button type="button" onclick="selectVmLang('${l.id}')" id="vm-tab-${l.id}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${l.id === currentVmLang.id ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
+            ${l.name}
+          </button>
+        `).join('');
+        document.getElementById('vm-filename').textContent = currentVmLang.file;
+        document.getElementById('vm-code-input').value = currentVmLang.code;
+      }
+
+      window.selectVmLang = function (id) {
+        currentVmLang = VM_LANGUAGES.find(l => l.id === id) || VM_LANGUAGES[0];
+        initVM();
+        playSFX('pop');
+        document.getElementById('vm-output').textContent = '▶ [VM 즉시 실행] 버튼을 눌러 실행 결과를 확인하세요.';
+        document.getElementById('vm-exec-time').textContent = 'READY';
+      };
+
+      window.runMiniVM = function () {
+        playSFX('sparkle');
+        const code = document.getElementById('vm-code-input').value;
+        const outEl = document.getElementById('vm-output');
+        const timeEl = document.getElementById('vm-exec-time');
+        const t0 = performance.now();
+
+        if (currentVmLang.id === 'js') {
+          const logs = [];
+          const origLog = console.log;
+          try {
+            console.log = (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
+            new Function(code)();
+            outEl.textContent = (logs.length ? logs.join('\n') : '(출력 없음)') + '\n\n✓ Live JS Sandbox Executed';
+          } catch (err) {
+            outEl.textContent = 'Runtime Error: ' + err.message;
+          } finally {
+            console.log = origLog;
+          }
+        } else {
+          outEl.textContent = currentVmLang.out;
+        }
+        timeEl.textContent = `${Math.max(4, Math.round(performance.now() - t0 + 11))}ms · GATE OK`;
+      };
+
+      const QA_DATA = [
+        { cat: '기초', q: '비전공자가 가장 먼저 시작하기 좋은 언어는?', a: '문법이 직관적인 Python으로 시작해 변수·조건·반복을 익힌 뒤 JavaScript나 Dart로 확장하는 코스를 추천합니다.' },
+        { cat: 'VM', q: '오프라인 Learning VM은 인터넷 없이 어떻게 컴파일하나요?', a: '앱 내부에 11개 언어의 경량 파서와 바이트코드 실행기가 탑재되어 있어 비행기 모드에서도 즉시 실행됩니다.' },
+        { cat: '보안', q: 'GATE 5중 보안 샌드박스는 무엇을 막아주나요?', a: '무한 루프, 메모리 과점유, 위험한 시스템 호출, 외부 파일 접근을 5단계로 격리해 기기를 안전하게 보호합니다.' },
+        { cat: '알고리즘', q: '이진 탐색(Binary Search)의 시간 복잡도는?', a: '정렬된 배열에서 매 단계 탐색 범위를 절반으로 줄이므로 O(log N)의 매우 빠른 속도를 보장합니다.' },
+        { cat: 'SQL', q: 'INNER JOIN과 LEFT JOIN의 차이는 무엇인가요?', a: 'INNER JOIN은 양쪽 테이블에 모두 일치하는 행만, LEFT JOIN은 왼쪽 테이블의 모든 행과 일치하는 오른쪽 데이터를 반환합니다.' },
+        { cat: '기초', q: '스택(Stack)과 큐(Queue)의 핵심 차이점은?', a: '스택은 나중에 들어온 데이터가 먼저 나가는 LIFO 구조이고, 큐는 먼저 들어온 데이터가 먼저 나가는 FIFO 구조입니다.' }
+      ];
+      let qaCat = '전체';
+
+      window.renderQA = function () {
+        const cats = ['전체', '기초', 'VM', '보안', '알고리즘', 'SQL'];
+        document.getElementById('qa-filters').innerHTML = cats.map(c => `
+          <button type="button" onclick="setQaCat('${c}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${qaCat === c ? 'bg-violet-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${c}</button>
+        `).join('');
+
+        const q = (document.getElementById('qa-search').value || '').trim().toLowerCase();
+        const filtered = QA_DATA.filter(item =>
+          (qaCat === '전체' || item.cat === qaCat) &&
+          (!q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q))
+        );
+        document.getElementById('qa-list').innerHTML = filtered.map(item => `
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 font-mono-code text-[10px] font-bold">${item.cat}</span>
+              <h3 class="font-bold text-sm text-white">${item.q}</h3>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${item.a}</p>
+          </div>
+        `).join('') || '<div class="text-xs text-slate-400 p-4">검색 결과가 없습니다.</div>';
+      };
+      window.setQaCat = function (c) { qaCat = c; window.renderQA(); };
+
+      const PROJECTS_DATA = [
+        { level: '입문', lang: 'Python', title: '나만의 지출 관리 CLI', desc: '딕셔너리와 파일 입출력으로 월별 소비 리포트 생성' },
+        { level: '입문', lang: 'JavaScript', title: '반응형 뽀모도로 타이머', desc: 'DOM 이벤트와 타이머 상태로 집중 학습 앱 제작' },
+        { level: '중급', lang: 'SQL', title: '도서관 대출 DB 설계', desc: '정규화 테이블 설계 및 복합 JOIN 통계 쿼리 작성' },
+        { level: '중급', lang: 'Java', title: '미니 은행 계좌 시뮬레이터', desc: '객체지향 캡슐화·예외 처리로 안전한 이체 시스템 구현' },
+        { level: '심화', lang: 'Rust', title: '초고속 텍스트 검색기', desc: '소유권 모델과 슬라이스로 메모리 안전한 grep 클론 구현' },
+        { level: '심화', lang: 'Go', title: '동시성 웹 상태 체커', desc: 'Goroutine과 Channel로 다중 엔드포인트 병렬 모니터링' }
+      ];
+      let projLevel = '전체';
+
+      function renderProjects() {
+        const levels = ['전체', '입문', '중급', '심화'];
+        document.getElementById('proj-filters').innerHTML = levels.map(lv => `
+          <button type="button" onclick="setProjLevel('${lv}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${projLevel === lv ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${lv}</button>
+        `).join('');
+
+        const list = PROJECTS_DATA.filter(p => projLevel === '전체' || p.level === projLevel);
+        document.getElementById('proj-grid').innerHTML = list.map(p => `
+          <div class="glass-card rounded-2xl p-5 space-y-2 hover:border-cyan-400/40 transition">
+            <div class="flex items-center justify-between text-[11px] font-mono-code">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${p.level}</span>
+              <span class="text-cyan-300">${p.lang}</span>
+            </div>
+            <h3 class="font-extrabold text-white text-base">${p.title}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">${p.desc}</p>
+          </div>
+        `).join('');
+      }
+      window.setProjLevel = function (lv) { projLevel = lv; renderProjects(); };
 
       function startStage4Particles() {
         stopRAF('stage4');
         const canvas = document.getElementById('stage4-bg-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const dots = Array.from({ length: 42 }, () => ({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: 1 + Math.random() * 2,
-          vy: -0.2 - Math.random() * 0.45,
-          c: ['#00f0ff', '#8b5cf6', '#10b981', '#ec4899'][Math.floor(Math.random() * 4)]
+        const dots = Array.from({ length: 45 }, () => ({
+          x: Math.random(), y: Math.random(),
+          vy: -0.0003 - Math.random() * 0.0005,
+          r: 1 + Math.random() * 2
         }));
-
-        const draw = () => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          dots.forEach((d) => {
+        function draw() {
+          const w = canvas.width = window.innerWidth;
+          const h = canvas.height = window.innerHeight;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+          for (const d of dots) {
             d.y += d.vy;
-            if (d.y < -5) { d.y = canvas.height + 5; d.x = Math.random() * canvas.width; }
-            ctx.fillStyle = d.c;
-            ctx.globalAlpha = 0.45;
+            if (d.y < 0) d.y = 1;
             ctx.beginPath();
-            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
             ctx.fill();
-          });
+          }
           activeRAFs.stage4 = requestAnimationFrame(draw);
-        };
+        }
         draw();
       }
 
-      /* =====================================================================
-         6. STAGE NAVIGATION CONTROLLER
-         ===================================================================== */
-      window.goToStage = function (stageNum) {
-        clearAllTimers();
-        stopAllStageCanvases();
-
-        for (let i = 0; i <= 4; i++) {
-          const el = document.getElementById('stage-' + i);
-          if (el) el.classList.remove('active', 'catalog-active');
-        }
-        const target = document.getElementById('stage-' + stageNum);
-        if (target) {
-          if (stageNum === 4) {
-            target.classList.add('catalog-active');
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            startStage4Particles();
-            initScrollReveal();
-          } else {
-            target.classList.add('active');
-          }
-        }
-
-        if (stageNum === 0) startStage0Aurora();
-        else if (stageNum === 1) runStage1Hook();
-        else if (stageNum === 2) runStage2Reels();
-        else if (stageNum === 3) runStage3TornadoAndGate();
-      };
-
-      /* =====================================================================
-         7. STAGE 1: 3-SECOND KINETIC HOOK (WARP STARFIELD + SHOCKWAVE RINGS)
-         ===================================================================== */
-      function runStage1Hook() {
-        const canvas = document.getElementById('stage1-warp-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const stars = Array.from({ length: 140 }, () => ({
-          x: (Math.random() - 0.5) * canvas.width * 1.5,
-          y: (Math.random() - 0.5) * canvas.height * 1.5,
-          z: Math.random() * 900 + 100,
-          c: ['#00f0ff', '#8b5cf6', '#ec4899', '#ffffff'][Math.floor(Math.random() * 4)]
-        }));
-
-        const shockwaves = [];
-        const sparks = [];
-
-        function triggerPulse(color) {
-          shockwaves.push({ r: 20, alpha: 0.95, color });
-          for (let i = 0; i < 28; i++) {
-            const ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.2;
-            const spd = 4 + Math.random() * 8;
-            sparks.push({ x: canvas.width / 2, y: canvas.height / 2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
-          }
-        }
-
-        const draw = () => {
-          const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
-          ctx.fillStyle = 'rgba(5, 8, 17, 0.28)';
-          ctx.fillRect(0, 0, w, h);
-          ctx.globalCompositeOperation = 'lighter';
-
-          // Warp Starfield
-          stars.forEach((s) => {
-            const pz = s.z;
-            s.z -= 26;
-            if (s.z <= 10) {
-              s.x = (Math.random() - 0.5) * w * 1.5;
-              s.y = (Math.random() - 0.5) * h * 1.5;
-              s.z = 950;
-              return;
-            }
-            const sx = cx + (s.x / s.z) * 420;
-            const sy = cy + (s.y / s.z) * 420;
-            const px = cx + (s.x / pz) * 420;
-            const py = cy + (s.y / pz) * 420;
-            ctx.strokeStyle = s.c;
-            ctx.lineWidth = Math.max(1, (1 - s.z / 950) * 3.2);
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(sx, sy);
-            ctx.stroke();
-          });
-
-          // Shockwave Rings
-          for (let i = shockwaves.length - 1; i >= 0; i--) {
-            const sw = shockwaves[i];
-            sw.r += 16;
-            sw.alpha -= 0.025;
-            if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
-            ctx.strokeStyle = sw.color;
-            ctx.globalAlpha = sw.alpha;
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          // Radial Sparks
-          for (let i = sparks.length - 1; i >= 0; i--) {
-            const sp = sparks[i];
-            sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.03;
-            if (sp.life <= 0) { sparks.splice(i, 1); continue; }
-            ctx.fillStyle = sp.color;
-            ctx.globalAlpha = sp.life;
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = 'source-over';
-          activeRAFs.stage1 = requestAnimationFrame(draw);
-        };
-        draw();
-
-        const numEl = document.getElementById('hook-countdown');
-        playSFX('subdrop');
-
-        const seq = [
-          { n: '3', c: '#00f0ff' },
-          { n: '2', c: '#8b5cf6' },
-          { n: '1', c: '#ec4899' }
-        ];
-        seq.forEach((item, idx) => {
-          registerTimeout(() => {
-            if (numEl) {
-              numEl.textContent = item.n;
-              numEl.classList.remove('glitch-pop');
-              void numEl.offsetWidth;
-              numEl.classList.add('glitch-pop');
-            }
-            triggerPulse(item.c);
-            playSFX('tick', idx + 1);
-          }, idx * 920);
-        });
-
-        registerTimeout(() => {
-          playSFX('boom');
-          window.goToStage(2);
-        }, 2950);
+      /* 9. APK DOWNLOAD MODAL & IN-APP CHROME ESCAPE */
+      function syncApkLink() {
+        const a = document.getElementById('direct-apk-link');
+        if (a) a.href = getActiveApkUrl();
       }
-
-      /* =====================================================================
-         8. STAGE 2: A·B INTERACTIVE REELS (5 ANIMATED SCENES)
-         ===================================================================== */
-      const reelsScenes = [
-        {
-          badge: 'SCENE 01 · ADAPTIVE LEARNING',
-          title: '비전공자·전공자 맞춤 학습',
-          sparkle: false,
-          chat: [
-            { who: 'A', text: '코딩 처음인데 전공 용어가 너무 어려워요 😥' },
-            { who: 'B', text: 'CODEWILL은 비전공자용 쉬운 비유와 전공자용 심화 원리를 원터치로 전환해요!' }
-          ],
-          mockup: '<div class="flex items-center justify-between mb-2"><span class="text-slate-400 font-mono-code">설명 모드</span><div class="flex gap-1"><span class="px-2 py-0.5 rounded bg-cyan-400 text-slate-950 font-bold">입문자 비유</span><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">전공자 심화</span></div></div><p class="text-cyan-200 leading-relaxed">"변수(Variable)는 이름표가 붙은 보관함이에요. 값을 언제든 꺼내고 바꿀 수 있죠!"</p>'
-        },
-        {
-          badge: 'SCENE 02 · INSTANT LEARNING VM',
-          title: '앱 내 Learning VM 즉시 컴파일',
-          sparkle: true,
-          chat: [
-            { who: 'A', text: '노트북이나 인터넷 없이는 코드 실행 못 하죠?' },
-            { who: 'B', text: '11개 언어 Learning VM이 앱 안에 내장되어 오프라인에서도 0.02초 만에 실행돼요!' }
-          ],
-          mockup: '<div class="font-mono-code text-[11px] space-y-1.5"><div class="text-slate-400"># main.py (Offline VM)</div><div class="text-cyan-300">print("Hello, CODEWILL!")</div><div class="border-t border-slate-800 pt-1.5 text-emerald-400 animate-pulse">▶ Hello, CODEWILL! <span class="text-slate-500">(12ms)</span></div></div>'
-        },
-        {
-          badge: 'SCENE 03 · 429 QUESTION BANK',
-          title: '429문제은행 · 실전 모의고사',
-          sparkle: false,
-          chat: [
-            { who: 'A', text: '이론만 보면 금방 까먹는데 문제 풀이도 있나요?' },
-            { who: 'B', text: '429개 엄선된 문제와 타이머 모의고사, 오답 해설까지 완벽하게 지원해요!' }
-          ],
-          mockup: '<div class="space-y-2"><div class="flex justify-between font-mono-code text-[10px] text-violet-300"><span>SCORE GAUGE · Q.142/429</span><span class="text-emerald-300 font-bold">94%</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-emerald-400 rounded-full" style="width:94%"></div></div><div class="text-[11px] text-slate-300">✓ 오답 노트 자동 분석 완료</div></div>'
-        },
-        {
-          badge: 'SCENE 04 · ALGORITHM MINI-GAME',
-          title: '알고리즘 시각화 미니게임',
-          sparkle: true,
-          chat: [
-            { who: 'A', text: '정렬이나 길찾기 알고리즘이 머릿속에 안 그려져요.' },
-            { who: 'B', text: '미로 탐색과 정렬 퍼즐 미니게임으로 알고리즘을 몸으로 익혀보세요!' }
-          ],
-          mockup: '<div class="space-y-2"><div class="flex justify-between text-[10px] font-mono-code"><span class="text-cyan-300">BFS PATHFINDER</span><span class="text-amber-300 font-bold animate-pulse">COMBO ×5 🔥</span></div><div class="grid grid-cols-6 gap-1"><div class="h-5 rounded bg-cyan-400"></div><div class="h-5 rounded bg-cyan-400/70"></div><div class="h-5 rounded bg-slate-800"></div><div class="h-5 rounded bg-violet-500/80"></div><div class="h-5 rounded bg-fuchsia-500/80"></div><div class="h-5 rounded bg-emerald-400"></div></div></div>'
-        },
-        {
-          badge: 'SCENE 05 · ALL AGES SPECTRUM',
-          title: '아이~성인 전 연령 코딩 학습',
-          sparkle: false,
-          chat: [
-            { who: 'A', text: '초등학생 아이랑 저랑 같이 공부할 수 있을까요?' },
-            { who: 'B', text: '블록 논리 입문부터 실무 프로젝트 33개까지 전 연령 맞춤 트랙을 제공합니다!' }
-          ],
-          mockup: '<div class="grid grid-cols-3 gap-1.5 text-center font-mono-code text-[10px]"><div class="p-2 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300">🧒 아이<br/>게임·논리</div><div class="p-2 rounded-lg bg-violet-500/15 border border-violet-400/35 text-violet-300">🎓 학생<br/>11언어·시험</div><div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">💼 성인<br/>33 프로젝트</div></div>'
-        }
-      ];
-
-      let reelsIndex = 0;
-      let reelsPaused = false;
-      let reelsTimer = null;
-
-      function renderReelsScene() {
-        const scene = reelsScenes[reelsIndex];
-        document.getElementById('reels-progress-bars').innerHTML = reelsScenes.map((_, i) => {
-          const cls = i < reelsIndex ? 'bg-cyan-400' : (i === reelsIndex ? 'bg-gradient-to-r from-cyan-400 via-violet-400 to-fuchsia-400 shadow-[0_0_8px_#00f0ff]' : 'bg-slate-800');
-          return '<div class="h-1.5 rounded-full overflow-hidden bg-slate-800"><div class="h-full ' + cls + ' transition-all duration-300" style="width:' + (i <= reelsIndex ? '100%' : '0%') + '"></div></div>';
-        }).join('');
-
-        document.getElementById('reels-scene-counter').textContent = 'SCENE ' + (reelsIndex + 1) + ' / ' + reelsScenes.length;
-        document.getElementById('reels-badge').textContent = scene.badge;
-        document.getElementById('reels-title').textContent = scene.title;
-
-        document.getElementById('reels-dialogue').innerHTML = scene.chat.map((c, idx) => {
-          const delay = idx === 1 ? 'style="animation-delay:0.22s;opacity:0;"' : '';
-          if (c.who === 'A') {
-            return '<div class="flex justify-start bubble-in" ' + delay + '><div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-slate-800/90 border border-slate-700 text-xs text-slate-200 leading-relaxed"><span class="font-extrabold text-cyan-300 mr-1.5">A</span>' + c.text + '</div></div>';
-          }
-          return '<div class="flex justify-end bubble-in" ' + delay + '><div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-gradient-to-r from-cyan-500/20 to-violet-500/25 border border-cyan-400/40 text-xs text-white leading-relaxed"><span class="font-extrabold text-emerald-300 mr-1.5">B</span>' + c.text + '</div></div>';
-        }).join('');
-
-        document.getElementById('reels-mockup').innerHTML = scene.mockup;
-        playSFX(scene.sparkle ? 'sparkle' : 'pop');
-      }
-
-      function scheduleReelsNext() {
-        if (reelsTimer) clearTimeout(reelsTimer);
-        if (reelsPaused) return;
-        reelsTimer = registerTimeout(() => {
-          if (reelsIndex < reelsScenes.length - 1) {
-            reelsIndex++;
-            renderReelsScene();
-            scheduleReelsNext();
-          } else {
-            window.goToStage(3);
-          }
-        }, 3800);
-      }
-
-      function runStage2Reels() {
-        reelsIndex = 0;
-        reelsPaused = false;
-        const pauseBtn = document.getElementById('btn-reels-pause');
-        if (pauseBtn) pauseBtn.textContent = '⏸ 일시정지';
-        renderReelsScene();
-        scheduleReelsNext();
-      }
-
-      window.reelsPrev = function () {
-        if (reelsIndex > 0) reelsIndex--;
-        renderReelsScene();
-        scheduleReelsNext();
-      };
-      window.reelsNext = function () {
-        if (reelsIndex < reelsScenes.length - 1) {
-          reelsIndex++;
-          renderReelsScene();
-          scheduleReelsNext();
-        } else {
-          window.goToStage(3);
-        }
-      };
-      window.reelsTogglePause = function () {
-        reelsPaused = !reelsPaused;
-        const pauseBtn = document.getElementById('btn-reels-pause');
-        if (pauseBtn) pauseBtn.textContent = reelsPaused ? '▶ 계속 재생' : '⏸ 일시정지';
-        if (reelsPaused) { if (reelsTimer) clearTimeout(reelsTimer); }
-        else scheduleReelsNext();
-      };
-
-      /* =====================================================================
-         9. STAGE 3: PURE VISUAL ENERGY TORNADO -> IMPLOSION -> GATE 5-LAYER
-         ===================================================================== */
-      const gateLayers = [
-        { id: 1, title: 'GATE 1: Input Sanitizer', desc: '입력 구문 검증 및 악성 패턴 사전 차단' },
-        { id: 2, title: 'GATE 2: VM Sandbox Isolation', desc: '독립된 Learning VM 가상 공간 격리 실행' },
-        { id: 3, title: 'GATE 3: Syscall Guard', desc: '파일·네트워크 시스템 콜 완전 차단' },
-        { id: 4, title: 'GATE 4: Memory & Bytecode Verifier', desc: '바이트코드 무결성 및 메모리 한도 검증' },
-        { id: 5, title: 'GATE 5: Offline Zero-Leak Core', desc: '외부 유출 제로 오프라인 보안 코어 잠금' }
-      ];
-
-      function runStage3TornadoAndGate() {
-        const stage3El = document.getElementById('stage-3');
-        const phaseA = document.getElementById('stage3-phase-a');
-        const phaseB = document.getElementById('stage3-phase-b');
-        const badge = document.getElementById('gate-status-badge');
-        const core = document.getElementById('gate-core');
-        const coreLabel = document.getElementById('gate-core-label');
-
-        stage3El.classList.remove('shake-impact');
-        phaseA.classList.remove('hidden');
-        phaseB.classList.add('hidden');
-        phaseB.classList.remove('flex');
-
-        for (let i = 1; i <= 5; i++) {
-          const r = document.getElementById('gate-ring-' + i);
-          if (r) r.classList.remove('verified', 'locked');
-        }
-        badge.textContent = 'SCANNING';
-        badge.className = 'font-mono-code text-[11px] px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-        core.className = 'relative z-10 w-24 h-24 rounded-2xl bg-slate-950/90 border border-slate-700 flex flex-col items-center justify-center shadow-2xl overflow-hidden transition-all duration-500';
-        coreLabel.textContent = 'SCANNING';
-        coreLabel.className = 'font-mono-code text-[10px] font-bold text-cyan-300 mt-0.5 relative z-10';
-
-        document.getElementById('gate-list').innerHTML = gateLayers.map((g) => (
-          '<div id="gate-item-' + g.id + '" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3 transition-all duration-300 opacity-50">' +
-            '<div><div class="text-xs sm:text-sm font-bold text-slate-200">' + g.title + '</div><div class="text-[11px] text-slate-400 mt-0.5">' + g.desc + '</div></div>' +
-            '<span id="gate-tag-' + g.id + '" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-500 shrink-0">WAIT</span>' +
-          '</div>'
-        )).join('');
-
-        // PURE VISUAL PLASMA VORTEX CANVAS (NO TEXT PARTICLES)
-        const canvas = document.getElementById('tornado-canvas');
-        const ctx = canvas.getContext('2d');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const palette = ['#00f0ff', '#8b5cf6', '#ec4899', '#10b981', '#fbbf24'];
-        const sparks = Array.from({ length: 240 }, (_, i) => ({
-          angle: Math.random() * Math.PI * 2,
-          hNorm: Math.random(),
-          speed: 0.032 + Math.random() * 0.045,
-          rise: 0.003 + Math.random() * 0.004,
-          size: 1.4 + Math.random() * 4.2,
-          color: palette[i % palette.length]
-        }));
-
-        const bgStars = Array.from({ length: 90 }, () => ({
-          x: (Math.random() - 0.5) * window.innerWidth * 1.4,
-          y: (Math.random() - 0.5) * window.innerHeight * 1.4,
-          z: Math.random() * 800 + 100
-        }));
-
-        const shockRings = [];
-        let mode = 'vortex'; // 'vortex' -> 'implode' -> 'gate'
-        let radiusMult = 1.0;
-        let flashAlpha = 0;
-        let time = 0;
-
-        startTornadoAudio();
-
-        const draw = () => {
-          time += 0.035;
-          const w = window.innerWidth, h = window.innerHeight;
-          const cx = w / 2, cy = h / 2;
-          const maxR = Math.min(w, h) * 0.44;
-          const funnelH = h * 0.86;
-          const fov = 560;
-
-          if (mode === 'implode') {
-            radiusMult += (0.04 - radiusMult) * 0.16;
-          } else if (mode === 'gate') {
-            radiusMult += (0.35 - radiusMult) * 0.05;
-          }
-
-          ctx.fillStyle = 'rgba(5, 8, 17, 0.24)';
-          ctx.fillRect(0, 0, w, h);
-          ctx.globalCompositeOperation = 'lighter';
-
-          // Background Warp Starfield
-          bgStars.forEach((s) => {
-            s.z -= mode === 'vortex' ? 14 : 6;
-            if (s.z < 10) s.z = 850;
-            const sx = cx + (s.x / s.z) * 380;
-            const sy = cy + (s.y / s.z) * 380;
-            ctx.fillStyle = 'rgba(180, 230, 255, 0.55)';
-            ctx.beginPath();
-            ctx.arc(sx, sy, Math.max(0.8, (1 - s.z / 850) * 2.4), 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          // Pulsing Radial Lens Flare Core
-          const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 180 * Math.max(0.4, radiusMult));
-          coreGrad.addColorStop(0, 'rgba(0, 240, 255, 0.35)');
-          coreGrad.addColorStop(0.4, 'rgba(139, 92, 246, 0.16)');
-          coreGrad.addColorStop(1, 'rgba(5, 8, 17, 0)');
-          ctx.fillStyle = coreGrad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 180 * Math.max(0.4, radiusMult), 0, Math.PI * 2);
-          ctx.fill();
-
-          // Multi-layered Swirling Neon Energy Ribbons
-          for (let rib = 0; rib < 5; rib++) {
-            ctx.beginPath();
-            ctx.strokeStyle = palette[rib];
-            ctx.lineWidth = mode === 'gate' ? 1.2 : 2.6;
-            ctx.globalAlpha = mode === 'gate' ? 0.22 : 0.65;
-            for (let step = 0; step <= 48; step++) {
-              const hn = step / 48;
-              const ang = hn * Math.PI * 6 + time * (1.8 + rib * 0.25) + (rib * Math.PI * 2) / 5;
-              const rad = (18 + Math.pow(hn, 1.38) * maxR) * radiusMult;
-              const x3 = Math.cos(ang) * rad;
-              const z3 = Math.sin(ang) * rad;
-              const y3 = funnelH * 0.46 - hn * funnelH;
-              const sc = fov / (fov + z3 + 220);
-              const sx = cx + x3 * sc;
-              const sy = cy + y3 * sc;
-              if (step === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-            }
-            ctx.stroke();
-          }
-
-          // Hundreds of Glowing Spiral Energy Sparks & Bokeh Light Orbs
-          sparks.forEach((p) => {
-            p.angle += p.speed * (mode === 'implode' ? 2.8 : 1.0);
-            p.hNorm += p.rise;
-            if (p.hNorm > 1) p.hNorm -= 1;
-
-            const rad = (16 + Math.pow(p.hNorm, 1.35) * maxR) * radiusMult;
-            const x3 = Math.cos(p.angle) * rad;
-            const z3 = Math.sin(p.angle) * rad;
-            const y3 = funnelH * 0.46 - p.hNorm * funnelH;
-            const sc = fov / (fov + z3 + 220);
-            const sx = cx + x3 * sc;
-            const sy = cy + y3 * sc;
-
-            ctx.globalAlpha = Math.max(0.12, Math.min(0.95, sc * 0.85)) * (mode === 'gate' ? 0.4 : 0.9);
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(sx, sy, Math.max(1, p.size * sc), 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          // Crackling Electric Lightning Arcs across Vortex Walls
-          if (mode === 'vortex' && Math.random() < 0.28) {
-            const hn = 0.2 + Math.random() * 0.65;
-            const a1 = Math.random() * Math.PI * 2;
-            const a2 = a1 + 0.7 + Math.random() * 0.8;
-            const rad = (18 + Math.pow(hn, 1.35) * maxR) * radiusMult;
-            const yBase = cy + funnelH * 0.46 - hn * funnelH;
-            ctx.strokeStyle = Math.random() > 0.5 ? '#00f0ff' : '#ec4899';
-            ctx.lineWidth = 2;
-            ctx.globalAlpha = 0.85;
-            ctx.beginPath();
-            for (let k = 0; k <= 6; k++) {
-              const t = k / 6;
-              const a = a1 + (a2 - a1) * t;
-              const lx = cx + Math.cos(a) * rad + (Math.random() - 0.5) * 24;
-              const ly = yBase + (Math.random() - 0.5) * 26;
-              if (k === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
-            }
-            ctx.stroke();
-          }
-
-          // Supernova Shockwave Rings
-          for (let i = shockRings.length - 1; i >= 0; i--) {
-            const sr = shockRings[i];
-            sr.r += sr.speed;
-            sr.alpha -= 0.022;
-            if (sr.alpha <= 0) { shockRings.splice(i, 1); continue; }
-            ctx.strokeStyle = sr.color;
-            ctx.lineWidth = sr.width;
-            ctx.globalAlpha = sr.alpha;
-            ctx.beginPath();
-            ctx.arc(cx, cy, sr.r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          // Blinding Supernova Flash Decay
-          if (flashAlpha > 0.01) {
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.fillStyle = 'rgba(220, 250, 255, ' + flashAlpha + ')';
-            ctx.fillRect(0, 0, w, h);
-            flashAlpha *= 0.86;
-          }
-
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = 'source-over';
-          activeRAFs.stage3 = requestAnimationFrame(draw);
-        };
-        draw();
-
-        // 3.7s: Start rapid implosion into center
-        registerTimeout(() => {
-          mode = 'implode';
-        }, 3650);
-
-        // 4.15s: Supernova Shockwave Burst + Screen Shake + Reveal GATE 5-Layer Shield
-        registerTimeout(() => {
-          stopTornadoAudio();
-          playSFX('boom');
-          mode = 'gate';
-          flashAlpha = 0.72;
-          shockRings.push({ r: 10, speed: 24, alpha: 1, color: '#00f0ff', width: 6 });
-          shockRings.push({ r: 10, speed: 17, alpha: 0.9, color: '#ec4899', width: 4 });
-          shockRings.push({ r: 10, speed: 12, alpha: 0.85, color: '#fbbf24', width: 3 });
-
-          stage3El.classList.add('shake-impact');
-          phaseA.classList.add('hidden');
-          phaseB.classList.remove('hidden');
-          phaseB.classList.add('flex');
-
-          // Sequential GATE 1..5 Lock-In
-          gateLayers.forEach((g, idx) => {
-            registerTimeout(() => {
-              const ring = document.getElementById('gate-ring-' + g.id);
-              const item = document.getElementById('gate-item-' + g.id);
-              const tag = document.getElementById('gate-tag-' + g.id);
-              if (ring) ring.classList.add('verified');
-              if (tag) {
-                tag.textContent = 'VERIFIED';
-                tag.className = 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 shrink-0';
-              }
-
-              registerTimeout(() => {
-                if (ring) { ring.classList.remove('verified'); ring.classList.add('locked'); }
-                if (item) {
-                  item.classList.remove('opacity-50', 'border-slate-800');
-                  item.classList.add('opacity-100', 'border-emerald-400/60', 'bg-emerald-500/10');
-                }
-                if (tag) {
-                  tag.textContent = 'LOCKED';
-                  tag.className = 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0';
-                }
-                shockRings.push({ r: 40, speed: 11, alpha: 0.65, color: '#10b981', width: 2.5 });
-                playSFX('gatelock', g.id);
-
-                if (g.id === 5) {
-                  badge.textContent = 'ALL 5 GATES LOCKED';
-                  badge.className = 'font-mono-code text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_14px_rgba(16,185,129,0.4)]';
-                  core.className = 'relative z-10 w-24 h-24 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex flex-col items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.5)] overflow-hidden transition-all duration-500';
-                  coreLabel.textContent = 'LOCKED';
-                  coreLabel.className = 'font-mono-code text-[10px] font-bold text-emerald-300 mt-0.5 relative z-10';
-                  playSFX('major9');
-                  registerTimeout(() => window.goToStage(4), 1250);
-                }
-              }, 240);
-            }, idx * 650 + 250);
-          });
-        }, 4150);
-      }
-
-      /* =====================================================================
-         10. STAGE 4: CATALOG DATA, VM, Q&A, PROJECTS & SCROLL REVEAL
-         ===================================================================== */
-      function initScrollReveal() {
-        const els = document.querySelectorAll('.reveal-on-scroll');
-        if ('IntersectionObserver' in window) {
-          const io = new IntersectionObserver((entries) => {
-            entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('revealed'); });
-          }, { threshold: 0.08 });
-          els.forEach((el) => io.observe(el));
-        } else {
-          els.forEach((el) => el.classList.add('revealed'));
-        }
-      }
-
-      const vmLanguages = [
-        { name: 'Python', file: 'main.py', code: 'def greet(name):\n    return f"Hello, {name}! Welcome to CODEWILL VM."\n\nprint(greet("Developer"))\nprint("11 Languages Ready:", [1, 2, 3])', out: 'Hello, Developer! Welcome to CODEWILL VM.\n11 Languages Ready: [1, 2, 3]' },
-        { name: 'JavaScript', file: 'app.js', code: 'const langs = ["Python", "JS", "Rust", "Go"];\nconsole.log("CODEWILL v0.9.49 Running...");\nconsole.log("Active:", langs.join(" · "));', out: 'CODEWILL v0.9.49 Running...\nActive: Python · JS · Rust · Go' },
-        { name: 'TypeScript', file: 'index.ts', code: 'interface Engine { name: string; gates: number; }\nconst cw: Engine = { name: "CODEWILL", gates: 5 };\nconsole.log(`${cw.name} Sandbox: ${cw.gates} Gates LOCKED`);', out: 'CODEWILL Sandbox: 5 Gates LOCKED' },
-        { name: 'Java', file: 'Main.java', code: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("CODE IMAGINATION INTO REALITY");\n  }\n}', out: 'CODE IMAGINATION INTO REALITY' },
-        { name: 'C', file: 'main.c', code: '#include <stdio.h>\nint main() {\n  printf("Learning VM C Compiler: OK\\n");\n  return 0;\n}', out: 'Learning VM C Compiler: OK' },
-        { name: 'C++', file: 'main.cpp', code: '#include <iostream>\nint main() {\n  std::cout << "C++20 Offline Sandbox Ready!" << std::endl;\n  return 0;\n}', out: 'C++20 Offline Sandbox Ready!' },
-        { name: 'Go', file: 'main.go', code: 'package main\nimport "fmt"\nfunc main() {\n  fmt.Println("Go Goroutine Simulation: PASS")\n}', out: 'Go Goroutine Simulation: PASS' },
-        { name: 'Rust', file: 'main.rs', code: 'fn main() {\n  let version = "0.9.49";\n  println!("Rust Memory Safety Verified (v{})", version);\n}', out: 'Rust Memory Safety Verified (v0.9.49)' },
-        { name: 'Dart', file: 'main.dart', code: 'void main() {\n  print("Flutter + Dart UI Engine Connected!");\n}', out: 'Flutter + Dart UI Engine Connected!' },
-        { name: 'Kotlin', file: 'Main.kt', code: 'fun main() {\n  val score = 429\n  println("Kotlin Question Bank: $score items loaded")\n}', out: 'Kotlin Question Bank: 429 items loaded' },
-        { name: 'SQL', file: 'query.sql', code: 'SELECT lang, status FROM learning_vm\nWHERE offline = TRUE LIMIT 3;', out: 'lang       | status\n-----------+--------\nPython     | READY\nRust       | READY\nSQL        | READY' }
-      ];
-
-      let currentLangIdx = 0;
-
-      function renderVMTabs() {
-        document.getElementById('vm-lang-tabs').innerHTML = vmLanguages.map((l, idx) => {
-          const active = idx === currentLangIdx;
-          const cls = active
-            ? 'bg-cyan-400 text-slate-950 font-extrabold border-cyan-300'
-            : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border-slate-700 font-semibold';
-          return '<button type="button" onclick="selectVMLang(' + idx + ')" class="px-3 py-1.5 rounded-xl border text-xs font-mono-code transition ' + cls + '">' + l.name + '</button>';
-        }).join('');
-        const cur = vmLanguages[currentLangIdx];
-        document.getElementById('vm-filename').textContent = cur.file;
-        document.getElementById('vm-code-input').value = cur.code;
-      }
-
-      window.selectVMLang = function (idx) {
-        currentLangIdx = idx;
-        renderVMTabs();
-        playSFX('pop');
-      };
-
-      window.runMiniVM = function () {
-        const cur = vmLanguages[currentLangIdx];
-        const code = document.getElementById('vm-code-input').value;
-        const ms = Math.floor(8 + Math.random() * 18);
-        let outputText = cur.out;
-        const match = code.match(/(?:print|println|console\.log|printf)\s*\(\s*["'`]([^"'`]+)["'`]/);
-        if (match && match[1] && code.trim() !== cur.code.trim()) outputText = match[1];
-        document.getElementById('vm-output').textContent = '[GATE 1~5 VERIFIED] Compiling ' + cur.file + ' -> Bytecode...\n\n' + outputText + '\n\nProcess exited with code 0.';
-        document.getElementById('vm-exec-time').textContent = 'EXECUTED IN ' + ms + 'ms';
-        playSFX('sparkle');
-      };
-
-      const qaItems = [
-        { cat: '기초', q: '변수와 상수의 차이는 무엇인가요?', a: '변수는 실행 중 값을 바꿀 수 있는 메모리 공간이며, 상수(const/final)는 한 번 지정하면 변경할 수 없어 코드 안정성을 높여줍니다.' },
-        { cat: 'VM/보안', q: 'CODEWILL Learning VM은 오프라인에서 어떻게 동작하나요?', a: '앱 내부에 경량 파서와 바이트코드 인터프리터가 내장되어 서버 통신 없이 단말기 CPU에서 즉시 코드를 검증·실행합니다.' },
-        { cat: 'VM/보안', q: 'GATE 5중 보안 샌드박스는 무엇을 막아주나요?', a: '입력 구문 검증, VM 샌드박스 격리, 시스템 콜 차단, 바이트코드·메모리 검증, 오프라인 제로릭 코어까지 5단계로 보호합니다.' },
-        { cat: '알고리즘', q: '시간 복잡도 O(n log n)은 어떤 의미인가요?', a: '데이터가 늘어날 때 실행 시간이 선형보다 약간 더 증가하는 효율적인 구간으로, 퀵 정렬·병합 정렬이 대표적입니다.' },
-        { cat: '언어', q: 'Python과 Rust는 언제 각각 선택하는 게 좋나요?', a: 'Python은 빠른 프로토타이핑·AI에 강하고, Rust는 메모리 안전성과 초고속 성능이 필요한 시스템·엔진 개발에 최적화되어 있습니다.' },
-        { cat: 'DB/SQL', q: 'SQL에서 INNER JOIN과 LEFT JOIN의 차이는?', a: 'INNER JOIN은 양쪽 테이블에 모두 일치하는 행만 반환하고, LEFT JOIN은 왼쪽 테이블의 모든 행을 유지하며 오른쪽 데이터를 붙입니다.' }
-      ];
-      let activeQACat = '전체';
-
-      function renderQAFilters() {
-        const cats = ['전체', '기초', 'VM/보안', '알고리즘', '언어', 'DB/SQL'];
-        document.getElementById('qa-filters').innerHTML = cats.map((c) => {
-          const cls = c === activeQACat ? 'bg-violet-500 text-white font-bold' : 'bg-slate-900 text-slate-400 hover:bg-slate-800';
-          return '<button type="button" onclick="setQACat(\'' + c + '\')" class="px-3 py-1.5 rounded-xl text-xs transition ' + cls + '">' + c + '</button>';
-        }).join('');
-      }
-      window.setQACat = function (cat) { activeQACat = cat; renderQAFilters(); window.renderQA(); playSFX('pop'); };
-      window.renderQA = function () {
-        const q = (document.getElementById('qa-search').value || '').toLowerCase();
-        const filtered = qaItems.filter((item) => (activeQACat === '전체' || item.cat === activeQACat) && (!q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)));
-        document.getElementById('qa-list').innerHTML = filtered.map((item, idx) => (
-          '<details class="glass-card rounded-2xl p-4 group cursor-pointer"' + (idx === 0 ? ' open' : '') + '>' +
-            '<summary class="list-none flex items-center justify-between gap-2 font-bold text-sm text-white">' +
-              '<span><span class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 mr-2">' + item.cat + '</span>' + item.q + '</span>' +
-              '<span class="text-slate-500 group-open:rotate-180 transition">▾</span>' +
-            '</summary>' +
-            '<p class="mt-3 pt-3 border-t border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed">' + item.a + '</p>' +
-          '</details>'
-        )).join('') || '<div class="col-span-full text-center py-8 text-xs text-slate-500">검색 결과가 없습니다.</div>';
-      };
-
-      const projects = [
-        { level: '입문', lang: 'Python', title: '나만의 숫자 야구 게임', desc: '조건문과 반복문으로 만드는 첫 콘솔 미니게임' },
-        { level: '입문', lang: 'JavaScript', title: '인터랙티브 타이머 & 스톱워치', desc: '이벤트 처리와 상태 업데이트 기초 실습' },
-        { level: '초급', lang: 'SQL', title: '도서관 대출 관리 DB 설계', desc: '테이블 정규화와 JOIN 쿼리 실전 구축' },
-        { level: '중급', lang: 'Dart', title: '오프라인 할 일(Todo) 앱', desc: '로컬 상태 관리와 필터링 아키텍처 구현' },
-        { level: '중급', lang: 'Go', title: '동시성 로그 수집기', desc: 'Goroutine과 Channel을 활용한 병렬 처리' },
-        { level: '심화', lang: 'Rust', title: '미니 수식 파서 & 인터프리터', desc: 'AST 토크나이저와 안전한 메모리 평가기 구현' }
-      ];
-      let activeProjLevel = '전체';
-
-      function renderProjFilters() {
-        const levels = ['전체', '입문', '초급', '중급', '심화'];
-        document.getElementById('proj-filters').innerHTML = levels.map((lv) => {
-          const cls = lv === activeProjLevel ? 'bg-emerald-400 text-slate-950 font-extrabold' : 'bg-slate-900 text-slate-400 hover:bg-slate-800';
-          return '<button type="button" onclick="setProjLevel(\'' + lv + '\')" class="px-3 py-1.5 rounded-xl text-xs transition ' + cls + '">' + lv + '</button>';
-        }).join('');
-      }
-      window.setProjLevel = function (lv) { activeProjLevel = lv; renderProjFilters(); renderProjects(); playSFX('pop'); };
-      function renderProjects() {
-        const filtered = projects.filter((p) => activeProjLevel === '전체' || p.level === activeProjLevel);
-        document.getElementById('proj-grid').innerHTML = filtered.map((p) => (
-          '<div class="glass-card rounded-2xl p-5 space-y-2.5 hover:border-emerald-400/40 transition">' +
-            '<div class="flex items-center justify-between text-[11px] font-mono-code">' +
-              '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">' + p.level + '</span>' +
-              '<span class="text-cyan-300">' + p.lang + '</span>' +
-            '</div>' +
-            '<h3 class="font-bold text-white text-base">' + p.title + '</h3>' +
-            '<p class="text-xs text-slate-400 leading-relaxed">' + p.desc + '</p>' +
-          '</div>'
-        )).join('');
-      }
-
-      /* =====================================================================
-         11. APK DOWNLOAD MODAL & IN-APP BROWSER CHROME INTENT ESCAPE
-         ===================================================================== */
-      window.openInChrome = function (directApk) {
-        let target = directApk ? getActiveApkUrl() : '';
-        if (!directApk) {
-          try {
-            const u = new URL(window.location.href);
-            u.searchParams.delete('play');
-            u.searchParams.set('dl', '1');
-            target = u.toString();
-          } catch (e) {
-            target = DEFAULT_BOOTH_FALLBACK + '?dl=1';
-          }
-        }
-        const stripped = target.replace(/^https?:\/\//i, '');
-        window.location.href = 'intent://' + stripped + '#Intent;scheme=https;package=com.android.chrome;end';
-      };
-
-      window.copyApkUrl = function () {
-        const ta = document.createElement('textarea');
-        ta.value = getActiveApkUrl();
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('APK 다운로드 링크가 복사되었습니다.');
-        } catch (e) {
-          showToast('링크 복사에 실패했습니다.');
-        }
-        document.body.removeChild(ta);
-        playSFX('pop');
-      };
 
       window.openDownloadModal = function () {
-        const modal = document.getElementById('download-modal');
+        syncApkLink();
         const env = detectEnv();
-        const directLink = document.getElementById('direct-apk-link');
-        const inAppAndroid = document.getElementById('modal-inapp-android');
-        const iosNotice = document.getElementById('modal-ios-notice');
-        const stdActions = document.getElementById('modal-standard-actions');
-
-        if (directLink) directLink.href = getActiveApkUrl();
-        inAppAndroid.classList.add('hidden');
-        iosNotice.classList.add('hidden');
-        stdActions.classList.remove('hidden');
-
-        if (env.isIOS) {
-          iosNotice.classList.remove('hidden');
-          stdActions.classList.add('hidden');
-        } else if (env.isAndroid && env.isInApp) {
-          inAppAndroid.classList.remove('hidden');
-        }
-
+        const modal = document.getElementById('download-modal');
+        document.getElementById('modal-inapp-android').classList.toggle('hidden', !(env.isAndroid && env.isInApp));
+        document.getElementById('modal-ios-notice').classList.toggle('hidden', !env.isIOS);
+        document.getElementById('modal-standard-actions').classList.toggle('hidden', env.isIOS);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         playSFX('pop');
@@ -2222,39 +1833,101 @@
         modal.classList.remove('flex');
       };
 
-      /* =====================================================================
-         12. INITIALIZATION & URL ROUTING
-         ===================================================================== */
-      window.addEventListener('DOMContentLoaded', () => {
-        updateBoothQR();
-        renderVMTabs();
-        renderQAFilters();
-        window.renderQA();
-        renderProjFilters();
-        renderProjects();
+      window.openInChrome = function (directApk) {
+        const target = directApk ? getActiveApkUrl() : (() => {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.delete('play');
+            u.searchParams.set('dl', '1');
+            return u.toString();
+          } catch (e) {
+            return window.location.href;
+          }
+        })();
+        const stripped = target.replace(/^https?:\/\//i, '');
+        window.location.href = `intent://${stripped}#Intent;scheme=https;package=com.android.chrome;end`;
+      };
 
-        const env = detectEnv();
-        if (env.isInApp) {
-          const banner = document.getElementById('inapp-banner');
-          const chromeBtn = document.getElementById('btn-inapp-chrome');
-          if (banner) banner.classList.remove('hidden');
-          if (env.isIOS && chromeBtn) chromeBtn.classList.add('hidden');
+      window.copyApkUrl = function () {
+        const url = getActiveApkUrl();
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('APK 다운로드 링크가 복사되었습니다.');
+        } catch (e) {
+          showToast('링크 복사에 실패했습니다.');
+        }
+        document.body.removeChild(ta);
+      };
+
+      /* 10. STAGE ROUTER & INITIALIZATION */
+      window.goToStage = function (n) {
+        clearAllTimers();
+        stopAllStageCanvases();
+
+        for (let i = 0; i <= 4; i++) {
+          const sec = document.getElementById('stage-' + i);
+          if (!sec) continue;
+          sec.classList.remove('active', 'catalog-active');
         }
 
+        const target = document.getElementById('stage-' + n);
+        if (!target) return;
+        target.classList.add(n === 4 ? 'catalog-active' : 'active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        if (n === 0) {
+          renderQRCode();
+          startStage0Aurora();
+        } else if (n === 1) {
+          startStage1();
+        } else if (n === 2) {
+          reelsPaused = false;
+          const btn = document.getElementById('btn-reels-pause');
+          if (btn) btn.textContent = '⏸ 일시정지';
+          renderReelsScene(0);
+        } else if (n === 3) {
+          startStage3();
+        } else if (n === 4) {
+          startStage4Particles();
+          const env = detectEnv();
+          const banner = document.getElementById('inapp-banner');
+          if (banner && env.isInApp && env.isAndroid) banner.classList.remove('hidden');
+          setTimeout(() => {
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('revealed'));
+          }, 80);
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initVM();
+        window.renderQA();
+        renderProjects();
+        syncApkLink();
+        renderQRCode();
+        setTimeout(renderQRCode, 600);
+
         const params = new URLSearchParams(window.location.search);
-        if (params.get('dl') === '1') {
+        if (params.get('admin') === '1') {
+          window.goToStage(0);
+          openOperatorModal();
+        } else if (params.get('dl') === '1') {
           window.goToStage(4);
           setTimeout(() => window.openDownloadModal(), 250);
         } else if (params.get('play') === '1') {
-          window.goToStage(1);
           checkAutoplayAudioPill();
+          window.goToStage(1);
         } else {
           window.goToStage(0);
-          if (params.get('admin') === '1') {
-            setTimeout(() => openOperatorModal(), 300);
-          }
         }
       });
+
+      window.addEventListener('load', renderQRCode);
     })();
   </script>
 </body>
